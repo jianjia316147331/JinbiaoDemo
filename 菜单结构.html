@@ -464,6 +464,7 @@
                     <li onclick="selectSubmenu(this)">入库记录</li>
                     <li onclick="selectSubmenu(this)">出库记录</li>
                     <li onclick="selectSubmenu(this)">库存管理</li>
+                    <li onclick="selectSubmenu(this)">工单领料</li>
                 </ul>
             </div>
 
@@ -938,6 +939,43 @@
                                 <div class="empty-img"></div>
                                 <h2 class="empty-title">加载失败</h2>
                                 <p class="empty-desc">无法加载工单处理页面，请刷新页面重试。</p>
+                            </div>
+                        `;
+                    });
+            } else if (menuText === '工单领料') {
+                // 加载工单领料页面内容
+                console.log('开始加载工单领料页面');
+                fetch('仓库管理/工单领料.html')
+                    .then(response => response.text())
+                    .then(data => {
+                        console.log('工单领料页面加载完成，开始设置innerHTML');
+                        // 提取body标签内的内容
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(data, 'text/html');
+                        const bodyContent = doc.querySelector('body');
+                        if (bodyContent) {
+                            contentBody.innerHTML = bodyContent.innerHTML;
+                            // 提取并执行脚本代码
+                            setTimeout(() => {
+                                console.log('执行工单领料页面脚本');
+                                const scripts = doc.querySelectorAll('script');
+                                scripts.forEach(script => {
+                                    const scriptCode = script.textContent;
+                                    // 直接执行脚本代码
+                                    eval(scriptCode);
+                                });
+                            }, 100);
+                        } else {
+                            throw new Error('未找到body标签');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('加载工单领料页面失败:', error);
+                        contentBody.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-img"></div>
+                                <h2 class="empty-title">加载失败</h2>
+                                <p class="empty-desc">无法加载工单领料页面，请刷新页面重试。</p>
                             </div>
                         `;
                     });
