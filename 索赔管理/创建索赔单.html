@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上汽跃进 - 质保索赔单 (标准版)</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6600;
+            --primary-hover: #e65c00;
+            --text-main: #1f2d3d;
+            --text-regular: #606266;
+            --text-secondary: #909399;
+            --border: #ebeef5;
+            --bg-body: #f5f7fa;
+            --white: #ffffff;
+            --radius: 4px;
+            --blue: #409eff;
+            --bg-blue: #ecf5ff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Helvetica Neue", Arial, sans-serif; background-color: var(--bg-body); color: var(--text-main); font-size: 13px; padding-bottom: 80px; }
+        .container { max-width: 1200px; margin: 20px auto; background: var(--white); box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+
+        /* Banner */
+        .brand-banner {
+            height: 80px;
+            background: linear-gradient(90deg, #ffffff 30%, #fff5eb 100%);
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+        }
+
+        .logo-area { display: flex; align-items: center; }
+        .logo-box {
+            width: 44px; height: 44px; background: var(--primary); color: #fff;
+            border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 16px; margin-right: 14px;
+            box-shadow: 0 2px 8px rgba(255, 102, 0, 0.25);
+        }
+        .brand-text { font-size: 20px; font-weight: 700; color: #1f2d3d; letter-spacing: 0.5px; font-family: "Arial", sans-serif; }
+
+        .order-info-box { text-align: right; }
+        .order-no { font-size: 13px; color: var(--text-secondary); margin-bottom: 2px; font-family: Consolas, monospace; }
+        .order-status-badge {
+            display: inline-block; padding: 2px 10px; background: var(--bg-blue); color: var(--blue);
+            border: 1px solid #d9ecff; border-radius: 12px; font-size: 12px; font-weight: 600;
+        }
+
+        /* Section */
+        .section { padding: 20px 24px; border-bottom: 1px solid var(--border); }
+        .section-title { font-size: 16px; font-weight: bold; border-left: 4px solid var(--primary); padding-left: 10px; line-height: 1; margin-bottom: 15px; color: #333; }
+
+        /* Grid */
+        .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        .form-item { display: flex; flex-direction: column; gap: 5px; }
+        .form-item label { color: var(--text-secondary); font-size: 12px; }
+        .value-box { background: #f8f9fb; padding: 8px 12px; border: 1px solid #e4e7ed; border-radius: 4px; color: var(--text-main); font-weight: 500; min-height: 34px; }
+
+        /* Readonly Photo Grid */
+        .photo-container { display: flex; gap: 12px; flex-wrap: wrap; }
+        .photo-item { width: 110px; height: 110px; border: 1px solid #e4e7ed; border-radius: 4px; position: relative; overflow: hidden; background: #eee; }
+        .photo-item img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-tag { position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; text-align: center; padding: 2px 0; }
+
+        /* Table Style */
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        th { background: #f5f7fa; padding: 10px; text-align: left; color: var(--text-regular); font-weight: 600; border-bottom: 2px solid var(--border); }
+        td { padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        
+        .media-thumbs { display: flex; gap: 5px; }
+        .thumb { width: 30px; height: 30px; background: #f0f0f0; border: 1px solid #ddd; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #666; }
+
+        /* Footer - Left Aligned */
+        .footer-bar { position: fixed; bottom: 0; width: 100%; background: #fff; box-shadow: 0 -2px 12px rgba(0,0,0,0.1); padding: 12px 24px; display: flex; justify-content: flex-start; align-items: center; gap: 12px; z-index: 100; }
+        .btn { padding: 8px 24px; border-radius: 4px; border: 1px solid #dcdfe6; cursor: pointer; font-weight: 500; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: #fff; border: none; }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* 返回按钮样式 (胶囊型) */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            padding: 0 24px;
+            
+            /* 默认样式 */
+            background-color: #fff;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+            font-size: 13px;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .btn-back:hover {
+            background-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 102, 0, 0.2);
+        }
+        
+        .btn-back i { margin-right: 6px; font-size: 12px; }
+
+        .radio-custom { cursor: pointer; display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--primary); font-weight: bold; }
+        textarea { width: 100%; border: 1px solid #dcdfe6; border-radius: 4px; padding: 10px; font-size: 13px; resize: none; background: #fff; }
+        .readonly-textarea { background: #f8f9fb; color: var(--text-regular); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="brand-banner">
+        <div class="logo-area">
+            <div class="logo-box">跃进</div>
+            <div class="brand-text">上汽跃进 | SAIC YUEJIN</div>
+        </div>
+        <div class="order-info-box">
+            <div class="order-no" id="claimNoDisplay">索赔单号: -</div>
+            <div class="order-no">关联工单: WO-20260302-1024</div>
+            <span class="order-status-badge">索赔申请中</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">基础信息</div>
+        <div class="info-grid">
+            <div class="form-item"><label>工单类型</label><div class="value-box" style="background:#fffbf5; border-color:#ffd591; color:var(--primary); font-weight:bold;">质保索赔</div></div>
+            <div class="form-item"><label>车架号 (VIN)</label><div class="value-box">LVSF238A9KC029981</div></div>
+            <div class="form-item"><label>车牌号</label><div class="value-box">苏A·K8856</div></div>
+            <div class="form-item"><label>车辆型号</label><div class="value-box">跃进快运 H500</div></div>
+            <div class="form-item"><label>客户名称</label><div class="value-box">上海物流运输有限公司</div></div>
+            <div class="form-item"><label>客户联系人</label><div class="value-box">王经理</div></div>
+            <div class="form-item"><label>客户电话</label><div class="value-box">13800138000</div></div>
+            <div class="form-item"><label>行驶里程</label><div class="value-box">45,892 km</div></div>
+            <div class="form-item"><label>送修人</label><div class="value-box">张师傅</div></div>
+            <div class="form-item"><label>送修电话</label><div class="value-box">13912345678</div></div>
+            <div class="form-item"><label>进厂时间</label><div class="value-box">2026-02-27 15:30</div></div>
+            <div class="form-item"><label>电量/油量</label><div class="value-box">50%</div></div>
+        </div>
+        <div class="form-item" style="margin-top:15px;"><label>故障描述</label><textarea rows="3" class="readonly-textarea">车辆在高速行驶时发动机异响，且伴有动力不足现象，仪表盘故障灯亮。</textarea></div>
+        <div class="form-item" style="margin-top:15px;"><label>故障地址</label><div class="value-box">江苏省南京市江宁区宁杭高速</div></div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">维修门店信息</div>
+        <div class="info-grid">
+            <div class="form-item"><label>门店名称</label><div class="value-box">南京跃进服务中心</div></div>
+            <div class="form-item"><label>门店编码</label><div class="value-box">SAIC-NJ-001</div></div>
+            <div class="form-item"><label>门店地址</label><div class="value-box">江苏省南京市江宁区东麒路汽车4S园</div></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">进场信息</div>
+        <div class="info-grid" style="grid-template-columns: 1fr 3fr; margin-bottom: 15px;">
+            <div class="form-item">
+                <label>SA顾问</label>
+                <div class="value-box" style="background:#f0f9eb; border-color:#c2e7b0;">李慕华</div>
+            </div>
+        </div>
+        <div class="form-item" style="margin-bottom: 15px;">
+            <label>车辆外观</label>
+            <div class="photo-container">
+                <div class="photo-item"><img src="https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=120&q=80"><div class="photo-tag">左前45°</div></div>
+                <div class="photo-item"><img src="https://images.unsplash.com/photo-1562141961-bd32c8ce0db2?auto=format&fit=crop&w=120&q=80"><div class="photo-tag">右前45°</div></div>
+                <div class="photo-item"><img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=120&q=80"><div class="photo-tag">左后45°</div></div>
+                <div class="photo-item"><img src="https://images.unsplash.com/photo-1518987048-93e296858b9a?auto=format&fit=crop&w=120&q=80"><div class="photo-tag">右后45°</div></div>
+            </div>
+        </div>
+        <div class="form-item" style="margin-bottom: 15px;">
+            <label>仪表盘</label>
+            <div class="photo-container">
+                <div class="photo-item"><img src="https://images.unsplash.com/photo-1504215642810-dfd16339d652?auto=format&fit=crop&w=120&q=80"><div class="photo-tag">里程仪表</div></div>
+            </div>
+        </div>
+        <div class="form-item">
+            <label>其他</label>
+            <div class="photo-container">
+                <!-- 空 -->
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">索赔基础信息</div>
+        <div class="info-grid" style="grid-template-columns: 1fr 3fr; margin-bottom: 15px;">
+            <div class="form-item">
+                <label>索赔类型</label>
+                <select style="padding:8px; border:1px solid #dcdfe6; border-radius:4px;">
+                    <option>一般质保索赔</option>
+                    <option>服务活动索赔</option>
+                </select>
+            </div>
+            <div class="form-item">
+                <label>故障原因分析</label>
+                <textarea rows="2" placeholder="填写故障分析...">火花塞电极烧蚀严重导致失火故障。</textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">索赔工时清单</div>
+        <table>
+            <thead>
+                <tr>
+                    <th width="50">序号</th>
+                    <th width="100">工时代码</th>
+                    <th>故障代码</th>
+                    <th>故障名称</th>
+                    <th>工时名称</th>
+                    <th width="80">工时定额</th>
+                    <th width="80">工时单价</th>
+                    <th width="80">工时数量</th>
+                    <th width="100">维修前影像</th>
+                    <th width="100">维修后影像</th>
+                    <th width="80">金额</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>LT-001</td>
+                    <td style="color:#f56c6c; font-weight:bold;">P0302</td>
+                    <td>2缸检测到失火</td>
+                    <td>发动机诊断与调整</td>
+                    <td>1.0</td>
+                    <td>¥ 120.00</td>
+                    <td>1</td>
+                    <td><div class="thumb"><i class="fas fa-image"></i></div></td>
+                    <td><div class="thumb"><i class="fas fa-image"></i></div></td>
+                    <td>¥ 120.00</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>LT-002</td>
+                    <td style="color:#f56c6c; font-weight:bold;">P0302</td>
+                    <td>2缸检测到失火</td>
+                    <td>火花塞更换</td>
+                    <td>0.5</td>
+                    <td>¥ 80.00</td>
+                    <td>1</td>
+                    <td><div class="thumb"><i class="fas fa-image"></i></div></td>
+                    <td><div class="thumb"><i class="fas fa-image"></i></div></td>
+                    <td>¥ 40.00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">索赔配件清单</div>
+        <table>
+            <thead>
+                <tr>
+                    <th width="80">主损件</th>
+                    <th>配件名称</th>
+                    <th>配件编码</th>
+                    <th>数量</th>
+                    <th>单价</th>
+                    <th>合计</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><label class="radio-custom"><input type="radio" name="main_p" checked> 主损</label></td>
+                    <td>NGK铱金火花塞</td>
+                    <td>SAIC-102938</td>
+                    <td>1</td>
+                    <td>¥ 85.00</td>
+                    <td>¥ 85.00</td>
+                </tr>
+                <tr>
+                    <td><label class="radio-custom"><input type="radio" name="main_p"> 主损</label></td>
+                    <td>发动机空气滤芯</td>
+                    <td>SAIC-203456</td>
+                    <td>1</td>
+                    <td>¥ 65.00</td>
+                    <td>¥ 65.00</td>
+                </tr>
+                <tr>
+                    <td><label class="radio-custom"><input type="radio" name="main_p"> 主损</label></td>
+                    <td>发动机机油滤芯</td>
+                    <td>SAIC-304567</td>
+                    <td>1</td>
+                    <td>¥ 45.00</td>
+                    <td>¥ 45.00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section" style="background: #fffbf5;">
+        <div class="section-title">外出救援信息</div>
+        <div class="info-grid">
+            <div class="form-item"><label>救援单号</label><div class="value-box">RE-20260301-05</div></div>
+            <div class="form-item"><label>外出人数</label><input type="number" value="2" style="padding:8px; border:1px solid #dcdfe6; border-radius:4px;"></div>
+            <div class="form-item"><label>救援距离 (km)</label><div class="value-box">45 km</div></div>
+            <div class="form-item"><label>外出工时费</label><div class="value-box">¥ 150.00</div></div>
+            <div class="form-item"><label>过路费</label><div class="value-box">¥ 100.00</div></div>
+            <div class="form-item"><label>救援地址</label><div class="value-box">江苏省南京市江宁区宁杭高速</div></div>
+        </div>
+        <div class="form-item" style="margin-top:15px;">
+            <label>救援照片</label>
+            <div class="photo-container">
+                <div class="photo-item"><img src="https://images.unsplash.com/photo-1559983017-cf192670b143?auto=format&fit=crop&w=120&q=80"><div class="photo-tag">导航</div></div>
+                <div class="photo-item"><img src="https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&w=120&q=80"><div class="photo-tag">救援现场</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer-bar">
+    <button class="btn btn-primary" onclick="submitClaim()">提交申请</button>
+    <button class="btn" onclick="saveDraft()">保存草稿</button>
+    <button class="btn" onclick="window.print()">打印预览</button>
+    <button class="btn-back" onclick="goBack()">
+        <i class="fas fa-arrow-left"></i> 返回
+    </button>
+    <div style="margin-left: auto; color: var(--text-secondary);">
+        待核定索赔总额: <strong style="color:var(--primary); font-size: 18px;">¥ 605.00</strong>
+    </div>
+</div>
+
+<script>
+    function getClaimNoFromUrl() {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get('claimNo');
+    }
+
+    function goBack() {
+        window.location.href = '../菜单结构.html?menu=索赔管理';
+    }
+
+    function submitClaim() {
+        alert('申请已发送');
+        window.location.href = '../菜单结构.html?menu=索赔管理';
+    }
+
+    function saveDraft() {
+        alert('草稿已保存');
+        window.location.href = '../菜单结构.html?menu=索赔管理';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const claimNo = getClaimNoFromUrl();
+        if (claimNo) {
+            document.getElementById('claimNoDisplay').textContent = '索赔单号: ' + claimNo;
+        }
+    });
+</script>
+</body>
+</html>

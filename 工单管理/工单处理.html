@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上汽跃进 - 维修工单执行 V2.2</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6600;
+            --primary-hover: #e65c00;
+            --text-main: #1f2d3d;
+            --text-regular: #606266;
+            --text-secondary: #909399;
+            --border: #ebeef5;
+            --bg-body: #f0f2f5;
+            --white: #ffffff;
+            --radius: 4px;
+            
+            /* 状态色 */
+            --success: #67c23a;
+            --warning: #e6a23c;
+            --blue: #409eff;
+            --info: #909399;
+            
+            /* 状态背景 */
+            --bg-success: #f0f9eb;
+            --bg-warning: #fdf6ec;
+            --bg-blue: #ecf5ff;
+            --bg-info: #f4f4f5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+
+        body {
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-size: 14px;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 20px auto;
+            background: var(--white);
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        /* Banner */
+        .brand-banner {
+            height: 80px;
+            background: linear-gradient(90deg, #ffffff 30%, #fff5eb 100%);
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+        }
+
+        .logo-area { display: flex; align-items: center; }
+        .logo-box {
+            width: 44px; height: 44px; background: var(--primary); color: #fff;
+            border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 16px; margin-right: 14px;
+            box-shadow: 0 2px 8px rgba(255, 102, 0, 0.25);
+        }
+        .brand-text { font-size: 20px; font-weight: 700; color: #1f2d3d; letter-spacing: 0.5px; font-family: "Arial", sans-serif; }
+
+        .order-info-box { text-align: right; }
+        .order-no { font-size: 13px; color: var(--text-secondary); margin-bottom: 2px; font-family: Consolas, monospace; }
+        .order-status-badge {
+            display: inline-block; padding: 2px 10px; background: var(--bg-blue); color: var(--blue);
+            border: 1px solid #d9ecff; border-radius: 12px; font-size: 12px; font-weight: 600;
+        }
+
+        /* 通用分区 */
+        .section { padding: 24px 32px; border-bottom: 1px solid var(--border); }
+        .section-header { margin-bottom: 20px; }
+        .section-title { font-size: 16px; font-weight: bold; border-left: 4px solid var(--primary); padding-left: 10px; line-height: 1; }
+
+        /* 基础信息 - 水平排列 */
+        .info-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr);
+            column-gap: 60px;
+            row-gap: 16px;
+        }
+        .form-item {
+            display: flex;
+            align-items: baseline;
+        }
+        .form-item label { 
+            display: inline-block; 
+            width: 80px;
+            font-size: 13px; 
+            color: var(--text-secondary); 
+            text-align: left;
+            flex-shrink: 0;
+        }
+        .read-only-value { 
+            font-size: 14px; 
+            color: var(--text-main); 
+            font-weight: 500;
+            flex-grow: 1;
+        }
+        .font-mono { font-family: Consolas, monospace; }
+
+        /* 表格样式 */
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        th { 
+            background: #fafafa; padding: 10px 10px; text-align: left; 
+            color: var(--text-regular); font-weight: 600; font-size: 13px; 
+            border-bottom: 1px solid var(--border); 
+        }
+        td { 
+            padding: 12px 10px; border-bottom: 1px solid var(--border); 
+            vertical-align: middle; color: var(--text-main); font-size: 13px; 
+        }
+
+        /* 状态标签 */
+        .status-tag { padding: 2px 8px; border-radius: 4px; font-size: 12px; border: 1px solid transparent; display: inline-block; }
+        .tag-pending { background: var(--bg-info); color: var(--info); border-color: #e9e9eb; }
+        .tag-processing { background: var(--bg-blue); color: var(--blue); border-color: #d9ecff; }
+        .tag-success { background: var(--bg-success); color: var(--success); border-color: #e1f3d8; }
+        .tag-warning { background: var(--bg-warning); color: var(--warning); border-color: #faecd8; }
+
+        /* 完工影像缩略图 */
+        .media-preview {
+            display: flex; gap: 8px; align-items: center;
+        }
+        .media-item {
+            width: 32px; height: 32px; background: #eee; border-radius: 4px; 
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--text-secondary); font-size: 12px;
+            border: 1px solid #ddd;
+        }
+        .media-item:hover { border-color: var(--primary); color: var(--primary); }
+        .media-placeholder { color: #ccc; font-size: 12px; font-style: italic; }
+
+        /* 底部固定栏 - 左对齐 */
+        .footer-bar {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 60px;
+            background: #fff; box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            display: flex; 
+            justify-content: flex-start;
+            align-items: center;
+            padding: 0 32px; 
+            gap: 12px;
+            z-index: 999;
+        }
+        
+        .btn { padding: 8px 20px; border-radius: 4px; cursor: pointer; font-size: 13px; border: 1px solid transparent; font-weight: 500; transition: 0.2s;}
+        .btn-default { background: #fff; border-color: #dcdfe6; color: var(--text-regular); }
+        .btn-default:hover { color: var(--primary); border-color: #ffccaa; background-color: #fffbf5; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* --- 新增：操作按钮样式 (参照图示) --- */
+        .btn-opt {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fff;
+            min-width: 80px; /* 统一宽度 */
+            font-weight: 500;
+        }
+        
+        /* 派工按钮 (蓝色描边) */
+        .btn-opt-dispatch {
+            border: 1px solid #a0cfff;
+            color: #409eff;
+        }
+        .btn-opt-dispatch:hover {
+            background-color: #ecf5ff;
+            border-color: #409eff;
+        }
+
+        /* 完工按钮 (绿色描边) */
+        .btn-opt-complete {
+            border: 1px solid #b3e19d;
+            color: #67c23a;
+        }
+        .btn-opt-complete:hover {
+            background-color: #f0f9eb;
+            border-color: #67c23a;
+        }
+
+        /* 已完成按钮 (灰色背景禁用态) */
+        .btn-opt-disabled {
+            background-color: #f4f4f5;
+            border: 1px solid #e9e9eb;
+        }
+
+        /* 居中返回按钮容器 (绝对定位) */
+        .footer-center-back {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* 返回按钮样式 (胶囊型) */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            padding: 0 24px;
+            
+            /* 默认样式 */
+            background-color: #fff;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+            font-size: 13px;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .btn-back:hover {
+            background-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 102, 0, 0.2);
+        }
+        
+        .btn-back i { margin-right: 6px; font-size: 12px; }
+        
+        .btn-opt-disabled {
+            background-color: #f4f4f5;
+            border: 1px solid #e9e9eb;
+            color: #c0c4cc;
+            cursor: not-allowed;
+        }
+        
+        /* 上传链接样式 */
+        .action-link {
+            color: var(--blue); cursor: pointer; margin-right: 10px; font-size: 13px; text-decoration: none;
+        }
+        .action-link:hover { text-decoration: underline; }
+
+        .col-index { width: 50px; text-align: center; color: var(--text-secondary); }
+        .text-center { text-align: center; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Banner -->
+    <div class="brand-banner">
+        <div class="flex items-center">
+            <div class="logo-area">
+                <div class="logo-box">跃进</div>
+                <div class="brand-text">上汽跃进 | SAIC YUEJIN</div>
+            </div>
+        </div>
+        <div class="order-info-box">
+            <div class="order-no">工单号：WO-20260228-8856</div>
+            <span class="order-status-badge">维修进行中</span>
+        </div>
+    </div>
+
+    <!-- 基础信息 (水平排列) -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-title">车辆基础信息</div>
+        </div>
+        <div class="info-grid">
+            <div class="form-item">
+                <label>工单类型</label>
+                <div class="read-only-value" style="color: var(--primary); font-weight: bold;">质保索赔</div>
+            </div>
+            <div class="form-item">
+                <label>车架号</label>
+                <div class="read-only-value font-mono">LVSF238A9KC029981</div>
+            </div>
+            <div class="form-item">
+                <label>车牌号</label>
+                <div class="read-only-value">苏A · K8856</div>
+            </div>
+            <div class="form-item">
+                <label>车辆品牌</label>
+                <div class="read-only-value">上汽跃进</div>
+            </div>
+            <div class="form-item">
+                <label>车辆型号</label>
+                <div class="read-only-value">跃进快运 H500 (2025款)</div>
+            </div>
+            <div class="form-item">
+                <label>开单时间</label>
+                <div class="read-only-value font-mono">2026-02-27 15:30</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 工时清单 -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-title">工时清单</div>
+        </div>
+        <table id="laborTable">
+            <thead>
+                <tr>
+                    <th class="col-index">序号</th>
+                    <th style="width: 20%">工时名称</th>
+                    <th style="width: 15%">商品编码</th>
+                    <th style="width: 8%">定额</th>
+                    <th style="width: 8%">数量</th>
+                    <th style="width: 10%">当前状态</th>
+                    <th style="width: 20%">完工影像</th>
+                    <th style="width: 120px" class="text-center">操作</th>
+                </tr>
+            </thead>
+            <tbody id="laborBody">
+                <!-- JS 渲染 -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 配件清单 -->
+    <div class="section" style="padding-bottom: 100px; border-bottom: none;">
+        <div class="section-header">
+            <div class="section-title">配件清单</div>
+        </div>
+        <table id="partsTable">
+            <thead>
+                <tr>
+                    <th class="col-index">序号</th>
+                    <th style="width: 25%">配件名称</th>
+                    <th style="width: 15%">商品编码</th>
+                    <th style="width: 10%">规格</th>
+                    <th style="width: 8%">单位</th>
+                    <th style="width: 8%">数量</th>
+                    <th style="width: 12%">出库状态</th>
+                </tr>
+            </thead>
+            <tbody id="partsBody">
+                <!-- JS 渲染 -->
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- 底部固定栏 (左对齐) -->
+<div class="footer-bar">
+    <button class="btn btn-primary" onclick="alert('工单已完结')">确认完结</button>
+    <button class="btn btn-default" onclick="alert('触发质检')">完工质检</button>
+    <button class="btn btn-default" onclick="window.location.href='../索赔管理/创建索赔单.html'">发起索赔</button>
+    <button class="btn btn-default" onclick="alert('车辆放行')">车辆放行</button>
+    <div class="footer-center-back">
+        <button class="btn-back" onclick="window.location.href='../菜单结构.html?menu=维保工单'">
+            <i class="fas fa-arrow-left"></i> 返回
+        </button>
+    </div>
+</div>
+
+<script>
+    // 模拟数据：工时
+    const laborData = [
+        { name: '发动机电脑诊断', code: 'LB-0012', quota: '1.0', qty: 1, status: 'completed', media: ['img1'] },
+        { name: '更换机油机滤', code: 'LB-0055', quota: '0.5', qty: 1, status: 'processing', media: [] },
+        { name: '四轮定位调整', code: 'LB-0088', quota: '1.5', qty: 1, status: 'pending', media: [] },
+        { name: '制动系统检查', code: 'LB-0099', quota: '0.8', qty: 1, status: 'pending', media: [] },
+        { name: '轮胎动平衡', code: 'LB-0102', quota: '0.4', qty: 2, status: 'pending', media: [] }
+    ];
+
+    // 模拟数据：配件
+    const partsData = [
+        { name: '全合成机油 4L', code: 'YJ-OIL-4L', spec: '4L/桶', unit: '桶', qty: 1, status: 'out' },
+        { name: '机油滤芯', code: 'YJ-FIL-01', spec: '个', unit: '个', qty: 1, status: 'out' },
+        { name: '空气滤清器', code: 'YJ-AIR-01', spec: '个', unit: '个', qty: 1, status: 'waiting' }
+    ];
+
+    const statusMap = {
+        'pending': { text: '待派工', class: 'tag-pending' },
+        'processing': { text: '维修中', class: 'tag-processing' },
+        'completed': { text: '已完工', class: 'tag-success' },
+        'out': { text: '已出库', class: 'tag-success' },
+        'waiting': { text: '待领料', class: 'tag-warning' }
+    };
+
+    window.onload = function() {
+        renderLabor();
+        renderParts();
+    };
+
+    function renderLabor() {
+        const tbody = document.getElementById('laborBody');
+        let html = '';
+        laborData.forEach((item, index) => {
+            const st = statusMap[item.status];
+            
+            // 完工影像列逻辑
+            let mediaContent = '<span class="media-placeholder">-</span>';
+            if (item.status === 'completed') {
+                mediaContent = `
+                    <div class="media-preview">
+                        <div class="media-item" title="查看照片"><i class="fas fa-image"></i></div>
+                        <div class="media-item" title="查看视频"><i class="fas fa-video"></i></div>
+                    </div>
+                `;
+            } else if (item.status === 'processing') {
+                 mediaContent = `<span class="action-link" style="font-size:12px;"><i class="fas fa-upload"></i> 上传完工照</span>`;
+            }
+
+            // 操作按钮逻辑 (根据图示修改)
+            let actionHtml = '';
+            if (item.status === 'pending') {
+                // 待派工 -> 蓝色派工按钮
+                actionHtml = `<button class="btn-opt btn-opt-dispatch" onclick="changeStatus(${index}, 'processing')"><i class="fas fa-user-cog" style="margin-right:4px;"></i> 派工</button>`;
+            } else if (item.status === 'processing') {
+                // 维修中 -> 绿色完工按钮
+                actionHtml = `<button class="btn-opt btn-opt-complete" onclick="changeStatus(${index}, 'completed')"><i class="fas fa-check" style="margin-right:4px;"></i> 完工</button>`;
+            } else {
+                // 已完工 -> 灰色禁用按钮
+                actionHtml = `<button class="btn-opt btn-opt-disabled">已完成</button>`;
+            }
+
+            html += `
+                <tr>
+                    <td class="col-index">${index + 1}</td>
+                    <td>${item.name}</td>
+                    <td class="font-mono">${item.code}</td>
+                    <td>${item.quota}</td>
+                    <td>${item.qty}</td>
+                    <td><span class="status-tag ${st.class}">${st.text}</span></td>
+                    <td>${mediaContent}</td>
+                    <td class="text-center">${actionHtml}</td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    function renderParts() {
+        const tbody = document.getElementById('partsBody');
+        let html = '';
+        partsData.forEach((item, index) => {
+            const st = statusMap[item.status];
+            html += `
+                <tr>
+                    <td class="col-index">${index + 1}</td>
+                    <td>${item.name}</td>
+                    <td class="font-mono">${item.code}</td>
+                    <td>${item.spec}</td>
+                    <td>${item.unit}</td>
+                    <td>${item.qty}</td>
+                    <td><span class="status-tag ${st.class}">${st.text}</span></td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    window.changeStatus = function(index, newStatus) {
+        laborData[index].status = newStatus;
+        renderLabor();
+    }
+</script>
+
+</body>
+</html>

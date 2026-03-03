@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小超修车 - 索赔单管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#ff6600', 
+                            hover: '#f4511e',
+                            light: '#fff7e6'
+                        },
+                        tableHeader: '#fafafa',
+                        textMain: '#333333',
+                        textSub: '#666666'
+                    },
+                    fontSize: {
+                        'xxs': '0.65rem'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccc; 
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #999; 
+        }
+        
+        th, td {
+            vertical-align: middle;
+        }
+        
+        .action-btn {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-link-primary {
+            color: #ff6600;
+        }
+        
+        .btn-link-primary:hover {
+            color: #f4511e;
+            background-color: rgba(255, 102, 0, 0.08);
+        }
+
+        .btn-link-gray {
+            color: #666666;
+        }
+        
+        .btn-link-gray:hover {
+            color: #333333;
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .btn-divider {
+            display: inline-block;
+            width: 1px;
+            height: 14px;
+            background-color: #e0e0e0;
+            margin: 0 8px;
+            vertical-align: middle;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .checkbox-disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-sm h-screen flex flex-col overflow-hidden">
+
+    <main class="flex-1 flex flex-col min-w-0 bg-gray-100 overflow-hidden">
+        
+        <div class="flex-1 overflow-auto p-4 pl-0 pt-0">
+            
+            <div class="bg-white rounded-lg shadow-sm p-4 mb-4">
+                <div class="flex flex-wrap gap-6 items-center w-full box-sizing: border-box;">
+                    
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">关键词</label>
+                        <input type="text" class="w-48 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-brand" style="font-size: 13px;" placeholder="索赔单号/工单号/VIN">
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">提交日期</label>
+                        <div class="flex items-center">
+                            <input type="date" class="border border-gray-300 rounded-l px-2 py-2 w-36 focus:outline-none focus:border-brand" style="font-size: 13px;">
+                            <span class="bg-gray-100 border-t border-b border-gray-300 px-2 py-2 text-gray-500" style="font-size: 13px;">-</span>
+                            <input type="date" class="border border-gray-300 rounded-r px-2 py-2 w-36 focus:outline-none focus:border-brand" style="font-size: 13px;">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">索赔状态</label>
+                        <select class="w-36 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-brand bg-white" style="font-size: 13px;">
+                            <option value="">全部</option>
+                            <option value="draft">草稿</option>
+                            <option value="pending_audit">待审核</option>
+                            <option value="auditing">厂家审核中</option>
+                            <option value="approved">审核通过</option>
+                            <option value="rejected">已驳回</option>
+                            <option value="settled">已结算</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">索赔类型</label>
+                        <select class="w-36 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-brand bg-white" style="font-size: 13px;">
+                            <option value="">全部</option>
+                            <option value="warranty">整车质保</option>
+                            <option value="parts">备件索赔</option>
+                            <option value="recall">召回活动</option>
+                            <option value="insurance">保险理赔</option>
+                            <option value="goodwill">善意索赔</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">旧件状态</label>
+                        <select class="w-36 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-brand bg-white" style="font-size: 13px;">
+                            <option value="">全部</option>
+                            <option value="no_return">不回运</option>
+                            <option value="pending_return">待回运</option>
+                            <option value="returned_pending_audit">已回运待审核</option>
+                            <option value="audit_passed">审核通过</option>
+                            <option value="audit_rejected">审核驳回</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">索赔对象</label>
+                        <select class="w-36 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-brand bg-white" style="font-size: 13px;">
+                            <option value="">全部</option>
+                            <option value="factory_a">一汽解放</option>
+                            <option value="factory_b">吉利远程</option>
+                            <option value="insurance_a">中国人保</option>
+                            <option value="insurance_b">平安保险</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 ml-auto">
+                        <button class="bg-white border border-gray-300 text-gray-600 hover:border-brand hover:text-brand px-5 py-2 rounded transition-colors" style="font-size: 13px;">重置</button>
+                        <button class="bg-brand hover:bg-brand-hover text-white px-6 py-2 rounded transition-colors flex items-center" style="font-size: 13px;">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            查询
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-4">
+                
+                <div class="flex justify-between items-center mb-3">
+                    <div class="text-gray-500 text-xs">
+                        共查询到 <span class="text-brand font-bold">12</span> 条索赔记录，待结算金额 <span class="text-gray-900 font-bold">¥45,200.00</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="border border-gray-300 text-gray-600 hover:text-brand hover:border-brand px-3 py-1.5 rounded bg-white transition-colors flex items-center" style="font-size: 13px;">
+                            <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            导出列表
+                        </button>
+                        <button class="bg-brand text-white hover:bg-brand-hover px-3 py-1.5 rounded transition-colors flex items-center" style="font-size: 13px;" onclick="createReturnOrder()">
+                            <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            发起回运
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container w-full overflow-x-auto" style="max-width: 100%;">
+                    <table class="w-full text-left border-collapse min-w-max">
+                        <thead class="bg-gray-50 text-gray-600 font-semibold" style="font-size: 13px;">
+                            <tr>
+                                <th class="px-4 py-3.5 whitespace-nowrap rounded-tl-lg" style="width: 40px;">
+                                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" class="w-4 h-4 text-brand border-gray-300 rounded focus:ring-brand">
+                                </th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">索赔单号</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">回运单号</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">关联工单</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">索赔状态</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">旧件状态</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">索赔类型</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">索赔对象</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">车架号 (VIN)</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">车型</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap text-left">申报金额</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap text-left">批复金额</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">客户名称</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">提交时间</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">单据审核日期</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">旧件审核日期</th>
+                                <th style="width: 120px;" class="px-4 py-3.5 whitespace-nowrap text-left rounded-tr-lg sticky right-0 bg-gray-50 shadow-l z-10">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 text-gray-700" id="claimList" style="font-size: 13px;">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="py-3 border-t border-gray-100 flex items-center justify-between mt-2">
+                    <div class="text-gray-600" style="font-size: 13px;">显示 1 到 6 条，共 12 条</div>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 border border-gray-300 rounded text-gray-600 hover:border-brand hover:text-brand disabled:opacity-50" style="font-size: 13px;" disabled>上一页</button>
+                        <button class="px-3 py-1 bg-brand text-white border border-brand rounded" style="font-size: 13px;">1</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded text-gray-600 hover:border-brand hover:text-brand" style="font-size: 13px;">2</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded text-gray-600 hover:border-brand hover:text-brand" style="font-size: 13px;">3</button>
+                        <span class="px-1 py-1 text-gray-400">...</span>
+                        <button class="px-3 py-1 border border-gray-300 rounded text-gray-600 hover:border-brand hover:text-brand" style="font-size: 13px;">下一页</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center text-gray-400 text-xs mt-8 mb-4">
+                &copy; 2026 小超修车管理系统 V2.0
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const claims = [
+            {
+                claimNo: "CL20260302001",
+                returnOrderNo: "RO20260302001",
+                orderNo: "WO20260227001",
+                status: "approved",
+                oldPartStatus: "pending_return",
+                type: "整车质保",
+                target: "一汽解放",
+                vin: "LVS...0001",
+                model: "J7 牵引车",
+                applyAmount: 2580.00,
+                approvedAmount: 2580.00,
+                customerName: "上海物流运输有限公司",
+                submitTime: "2026-03-01 10:00",
+                docAuditDate: "2026-03-01",
+                oldPartAuditDate: "-"
+            },
+            {
+                claimNo: "CL20260302002",
+                returnOrderNo: "-",
+                orderNo: "WO20260226005",
+                status: "auditing",
+                oldPartStatus: "no_return",
+                type: "保险理赔",
+                target: "中国人保",
+                vin: "LVS...9999",
+                model: "德龙 X3000",
+                applyAmount: 15600.00,
+                approvedAmount: 0.00,
+                customerName: "北京货运集团",
+                submitTime: "2026-02-28 14:30",
+                docAuditDate: "-",
+                oldPartAuditDate: "-"
+            },
+            {
+                claimNo: "CL20260225009",
+                returnOrderNo: "RO20260225009",
+                orderNo: "WO20260225012",
+                status: "settled",
+                oldPartStatus: "audit_passed",
+                type: "首保",
+                target: "比亚迪商用车",
+                vin: "LVS...7777",
+                model: "T5 电动轻卡",
+                applyAmount: 480.00,
+                approvedAmount: 480.00,
+                customerName: "深圳物流配送中心",
+                submitTime: "2026-02-25 11:00",
+                docAuditDate: "2026-02-26",
+                oldPartAuditDate: "2026-03-01"
+            },
+            {
+                claimNo: "CL20260302005",
+                returnOrderNo: "-",
+                orderNo: "WO20260227003",
+                status: "rejected",
+                oldPartStatus: "audit_rejected",
+                type: "备件索赔",
+                target: "福田戴姆勒",
+                vin: "LVS...8888",
+                model: "欧曼 GTL",
+                applyAmount: 1200.00,
+                approvedAmount: 0.00,
+                customerName: "广州运输服务有限公司",
+                submitTime: "2026-03-01 09:15",
+                docAuditDate: "2026-03-01",
+                oldPartAuditDate: "2026-03-01"
+            },
+            {
+                claimNo: "CL20260302008",
+                returnOrderNo: "-",
+                orderNo: "WO20260227004",
+                status: "draft",
+                oldPartStatus: "pending_return",
+                type: "整车质保",
+                target: "一汽解放",
+                vin: "LVS...5555",
+                model: "J6P",
+                applyAmount: 850.00,
+                approvedAmount: 0.00,
+                customerName: "杭州物流有限公司",
+                submitTime: "-",
+                docAuditDate: "-",
+                oldPartAuditDate: "-"
+            },
+            {
+                claimNo: "CL20260301012",
+                returnOrderNo: "RO20260301012",
+                orderNo: "WO20260220099",
+                status: "pending_audit",
+                oldPartStatus: "returned_pending_audit",
+                type: "善意索赔",
+                target: "吉利远程",
+                vin: "LSV...1234",
+                model: "星瀚 H",
+                applyAmount: 3000.00,
+                approvedAmount: 0.00,
+                customerName: "南京快运公司",
+                submitTime: "2026-03-01 16:20",
+                docAuditDate: "-",
+                oldPartAuditDate: "-"
+            }
+        ];
+
+        const statusConfig = {
+            'draft': { 
+                label: '草稿', 
+                class: 'bg-gray-100 text-gray-600'
+            },
+            'pending_audit': { 
+                label: '待审核', 
+                class: 'bg-yellow-50 text-yellow-600 border border-yellow-100'
+            },
+            'auditing': { 
+                label: '厂家审核中', 
+                class: 'bg-blue-50 text-blue-600 border border-blue-100'
+            },
+            'approved': { 
+                label: '审核通过', 
+                class: 'bg-indigo-50 text-indigo-600 border border-indigo-100'
+            },
+            'rejected': { 
+                label: '已驳回', 
+                class: 'bg-red-50 text-red-600 border border-red-100'
+            },
+            'settled': { 
+                label: '已结算', 
+                class: 'bg-green-50 text-green-600 border border-green-100'
+            }
+        };
+
+        const oldPartStatusConfig = {
+            'no_return': { 
+                label: '不回运', 
+                class: 'bg-gray-100 text-gray-500 border border-gray-200',
+                dotColor: 'bg-gray-400'
+            },
+            'pending_return': { 
+                label: '待回运', 
+                class: 'bg-orange-50 text-orange-600 border border-orange-100',
+                dotColor: 'bg-orange-500'
+            },
+            'returned_pending_audit': { 
+                label: '已回运待审核', 
+                class: 'bg-blue-50 text-blue-600 border border-blue-100',
+                dotColor: 'bg-blue-500'
+            },
+            'audit_passed': { 
+                label: '审核通过', 
+                class: 'bg-green-50 text-green-600 border border-green-100',
+                dotColor: 'bg-green-500'
+            },
+            'audit_rejected': { 
+                label: '审核驳回', 
+                class: 'bg-red-50 text-red-600 border border-red-100',
+                dotColor: 'bg-red-500'
+            }
+        };
+
+        let selectedClaims = new Set();
+
+        function renderTable() {
+            const tbody = document.getElementById('claimList');
+            let html = '';
+
+            claims.forEach((claim, index) => {
+                const status = statusConfig[claim.status];
+                const oldPartStatus = oldPartStatusConfig[claim.oldPartStatus];
+                
+                const applyAmt = claim.applyAmount.toLocaleString('en-US', {minimumFractionDigits: 2});
+                const approvedAmt = claim.approvedAmount > 0 ? 
+                    `¥${claim.approvedAmount.toLocaleString('en-US', {minimumFractionDigits: 2})}` : '-';
+
+                const approvedClass = (claim.status === 'settled' || claim.status === 'approved') ? 'text-green-600 font-bold' : 'text-gray-400';
+
+                const canSelect = claim.oldPartStatus === 'pending_return';
+                const checkboxClass = canSelect ? '' : 'checkbox-disabled';
+                const checkboxDisabled = canSelect ? '' : 'disabled';
+
+                html += `
+                <tr class="hover:bg-gray-50 transition-colors group">
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <input type="checkbox" 
+                            class="w-4 h-4 text-brand border-gray-300 rounded focus:ring-brand ${checkboxClass}" 
+                            data-index="${index}" 
+                            ${checkboxDisabled}
+                            onchange="toggleSelect(${index})">
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <span class="font-medium text-brand hover:underline cursor-pointer">${claim.claimNo}</span>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500">
+                        ${claim.returnOrderNo}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <a href="#" class="text-gray-500 hover:text-brand hover:underline">${claim.orderNo}</a>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs rounded-full font-medium ${status.class}">${status.label}</span>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="w-1.5 h-1.5 rounded-full ${oldPartStatus.dotColor} mr-2"></div>
+                            <span class="text-gray-600 text-xs">${oldPartStatus.label}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <span class="text-gray-700 bg-gray-100 px-2 py-0.5 rounded text-xs">${claim.type}</span>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-700">
+                        ${claim.target}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500 font-mono text-xs">
+                        ${claim.vin}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-700">
+                        ${claim.model}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-left font-mono text-gray-700">
+                        ¥${applyAmt}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-left font-mono ${approvedClass}">
+                        ${approvedAmt}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-900">
+                        ${claim.customerName}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500 text-xs font-mono">
+                        ${claim.submitTime}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500 text-xs font-mono">
+                        ${claim.docAuditDate}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500 text-xs font-mono">
+                        ${claim.oldPartAuditDate}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap sticky right-0 bg-white group-hover:bg-gray-50 border-l border-transparent group-hover:border-gray-100 z-10 text-left">
+                        ${getActionButtons(claim.status, claim.claimNo)}
+                    </td>
+                </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function getActionButtons(status, claimNo) {
+            let buttons = '';
+            
+            if (status === 'draft') {
+                buttons += `<a href="索赔管理/创建索赔单.html?claimNo=${claimNo}" class="action-btn btn-link-primary">编辑</a>`;
+                buttons += `<span class="btn-divider"></span>`;
+                buttons += `<a href="#" class="action-btn btn-link-gray">删除</a>`;
+            } else if (status === 'pending_audit') {
+                buttons += `<a href="#" class="action-btn btn-link-primary">查看</a>`;
+            } else if (status === 'auditing') {
+                buttons += `<a href="#" class="action-btn btn-link-primary">查看</a>`;
+            } else if (status === 'approved') {
+                buttons += `<a href="#" class="action-btn btn-link-primary">查看</a>`;
+            } else if (status === 'rejected') {
+                buttons += `<a href="#" class="action-btn btn-link-primary">查看</a>`;
+                buttons += `<span class="btn-divider"></span>`;
+                buttons += `<a href="索赔管理/创建索赔单.html?claimNo=${claimNo}" class="action-btn btn-link-primary">编辑</a>`;
+            } else if (status === 'settled') {
+                buttons += `<a href="#" class="action-btn btn-link-primary">查看</a>`;
+            }
+            
+            return buttons;
+        }
+
+        function toggleSelect(index) {
+            const checkbox = document.querySelector(`input[data-index="${index}"]`);
+            if (checkbox.checked) {
+                selectedClaims.add(index);
+            } else {
+                selectedClaims.delete(index);
+            }
+            updateSelectAllCheckbox();
+        }
+
+        function toggleSelectAll() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('input[type="checkbox"][data-index]');
+            
+            checkboxes.forEach((checkbox, index) => {
+                const claim = claims[index];
+                if (claim.oldPartStatus === 'pending_return') {
+                    checkbox.checked = selectAllCheckbox.checked;
+                    if (selectAllCheckbox.checked) {
+                        selectedClaims.add(index);
+                    } else {
+                        selectedClaims.delete(index);
+                    }
+                }
+            });
+        }
+
+        function updateSelectAllCheckbox() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const pendingReturnClaims = claims.filter(c => c.oldPartStatus === 'pending_return');
+            
+            if (pendingReturnClaims.length === 0) {
+                selectAllCheckbox.checked = false;
+                selectAllCheckbox.disabled = true;
+                return;
+            }
+            
+            const allSelected = pendingReturnClaims.every((claim, index) => {
+                const originalIndex = claims.findIndex(c => c.claimNo === claim.claimNo);
+                return selectedClaims.has(originalIndex);
+            });
+            
+            selectAllCheckbox.checked = allSelected;
+            selectAllCheckbox.disabled = false;
+        }
+
+        function createReturnOrder() {
+            if (selectedClaims.size === 0) {
+                alert('请先选择待回运的索赔单');
+                return;
+            }
+            
+            const selectedClaimNos = Array.from(selectedClaims).map(index => claims[index].claimNo);
+            alert(`将创建回运单，包含以下索赔单：\n${selectedClaimNos.join('\n')}`);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTable();
+        });
+        
+        // 暴露renderTable到全局作用域，供外部调用
+        window.renderTable = renderTable;
+    </script>
+</body>
+</html>

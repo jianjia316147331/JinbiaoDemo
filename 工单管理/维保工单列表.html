@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小超修车 - 维修工单列表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#ff6600', 
+                            hover: '#f4511e',
+                            light: '#fff7e6'
+                        },
+                        tableHeader: '#fafafa',
+                        textMain: '#333333',
+                        textSub: '#666666'
+                    },
+                    fontSize: {
+                        'xxs': '0.65rem'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccc; 
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #999; 
+        }
+        
+        th, td {
+            vertical-align: middle;
+        }
+        
+        /* 操作按钮样式 */
+        .action-btn {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-link-primary {
+            color: #ff6600;
+        }
+        
+        .btn-link-primary:hover {
+            color: #f4511e;
+            background-color: rgba(255, 102, 0, 0.08);
+        }
+        
+        .btn-divider {
+            display: inline-block;
+            width: 1px;
+            height: 14px;
+            background-color: #e0e0e0;
+            margin: 0 8px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-sm h-screen flex flex-col overflow-hidden">
+
+    <!-- 主内容区域 (全宽，无页头) -->
+    <main class="flex-1 flex flex-col min-w-0 bg-gray-100 overflow-hidden">
+        
+        <!-- 内容滚动区 -->
+        <div class="flex-1 overflow-auto p-4 pl-0 pt-0">
+            
+            <!-- 1. 查询条件区域 (水平布局调整) -->
+            <div class="bg-white rounded-lg shadow-sm p-4 mb-4">
+                <div class="flex flex-wrap gap-6 items-center w-full box-sizing: border-box;">
+                    
+                    <!-- 关键字 -->
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">关键词</label>
+                        <input type="text" class="w-48 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-brand" style="font-size: 13px;" placeholder="工单号/客户名/车牌">
+                    </div>
+
+                    <!-- 开单时间范围 -->
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">开单时间</label>
+                        <div class="flex items-center">
+                            <input type="date" class="border border-gray-300 rounded-l px-2 py-2 w-40 focus:outline-none focus:border-brand" style="font-size: 13px;">
+                            <span class="bg-gray-100 border-t border-b border-gray-300 px-2 py-2 text-gray-500" style="font-size: 13px;">-</span>
+                            <input type="date" class="border border-gray-300 rounded-r px-2 py-2 w-40 focus:outline-none focus:border-brand" style="font-size: 13px;">
+                        </div>
+                    </div>
+
+                    <!-- 工单状态 -->
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">工单状态</label>
+                        <select class="w-40 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-brand bg-white" style="font-size: 13px;">
+                            <option value="">全部</option>
+                            <option value="pending_submit">待提交</option>
+                            <option value="pending_dispatch">待派工</option>
+                            <option value="processing">施工中</option>
+                            <option value="pending_qc">待质检</option>
+                            <option value="qc_passed">已质检</option>
+                            <option value="completed">已完结</option>
+                        </select>
+                    </div>
+
+                    <!-- 审核状态 -->
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">审核状态</label>
+                        <select class="w-40 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-brand bg-white" style="font-size: 13px;">
+                            <option value="">全部</option>
+                            <option value="pending">待审核</option>
+                            <option value="approved">审核通过</option>
+                            <option value="rejected">审核驳回</option>
+                        </select>
+                    </div>
+
+                    <!-- 工单类型 -->
+                    <div class="flex items-center gap-2">
+                        <label class="font-normal text-gray-700 whitespace-nowrap" style="font-size: 13px;">工单类型</label>
+                        <select class="w-40 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-brand bg-white" style="font-size: 13px;">
+                            <option value="">全部</option>
+                            <option value="warranty">质保索赔</option>
+                            <option value="general">一般维修</option>
+                            <option value="accident">事故</option>
+                            <option value="first_maintenance">首保</option>
+                            <option value="routine_maintenance">例保</option>
+                            <option value="recall">召回整改</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 按钮组 -->
+                    <div class="flex items-center gap-3 ml-auto">
+                        <button class="bg-white border border-gray-300 text-gray-600 hover:border-brand hover:text-brand px-5 py-2 rounded transition-colors" style="font-size: 13px;">重置</button>
+                        <button class="bg-brand hover:bg-brand-hover text-white px-6 py-2 rounded transition-colors flex items-center" style="font-size: 13px;">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            查询
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 列表区域 -->
+            <div class="bg-white rounded-lg shadow-sm p-4">
+
+                <!-- 表格主体 -->
+                <div class="table-container w-full overflow-x-auto" style="max-width: 100%;">
+                    <table class="w-full text-left border-collapse min-w-max">
+                        <thead class="bg-gray-50 text-gray-600 font-semibold" style="font-size: 13px;">
+                            <tr>
+                                <th class="px-4 py-3.5 whitespace-nowrap rounded-tl-lg">工单号</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">预约单号</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">工单类型</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">工单状态</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">审核状态</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">车架号</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">车辆品牌</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">车辆型号</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap text-left">工单金额</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">客户名称</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">客户联系人</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">客户电话</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">送修人</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">送修人电话</th>
+                                <th class="px-4 py-3.5 whitespace-nowrap">开单时间</th>
+                                <th style="width: 100px;" class="px-4 py-3.5 whitespace-nowrap text-center rounded-tr-lg sticky right-0 bg-gray-50 shadow-l z-10">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 text-gray-700" id="orderList" style="font-size: 13px;">
+                            <!-- JS渲染内容 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 分页 -->
+                <div class="py-3 border-t border-gray-100 flex items-center justify-between">
+                    <div class="text-gray-600" style="font-size: 13px;">显示 1 到 5 条，共 5 条</div>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 border border-gray-300 rounded text-gray-600 hover:border-brand hover:text-brand disabled:opacity-50" style="font-size: 13px;" disabled>上一页</button>
+                        <button class="px-3 py-1 bg-brand text-white border border-brand rounded" style="font-size: 13px;">1</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded text-gray-600 hover:border-brand hover:text-brand" style="font-size: 13px;">2</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded text-gray-600 hover:border-brand hover:text-brand" style="font-size: 13px;">下一页</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center text-gray-400 text-xs mt-8 mb-4">
+                &copy; 2026 小超修车管理系统 V2.0
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // 数据源
+        const orders = [
+            {
+                orderNo: "WO20260227001",
+                resNo: "YY20260226099",
+                type: "一般维修",
+                status: "processing",
+                auditStatus: "approved",
+                vin: "LVS...0001",
+                brand: "上汽跃进",
+                model: "快运 H500",
+                amount: 1280.00,
+                customer: "陈老板",
+                contact: "陈建国",
+                phone: "138****1234",
+                sender: "张三",
+                senderPhone: "139****5678",
+                time: "2026-02-27 14:00:30"
+            },
+            {
+                orderNo: "WO20260227002",
+                resNo: "-",
+                type: "例保",
+                status: "pending_dispatch",
+                auditStatus: "pending",
+                vin: "LSV...1234",
+                brand: "吉利远程",
+                model: "星瀚 H",
+                amount: 580.00,
+                customer: "李先生",
+                contact: "李四",
+                phone: "150****9876",
+                sender: "同客户",
+                senderPhone: "150****9876",
+                time: "2026-02-27 10:30:15"
+            },
+            {
+                orderNo: "WO20260226005",
+                resNo: "YY20260225008",
+                type: "事故",
+                status: "pending_qc",
+                auditStatus: "approved",
+                vin: "LVS...9999",
+                brand: "陕汽重卡",
+                model: "德龙 X3000",
+                amount: 15600.00,
+                customer: "王队长",
+                contact: "王五",
+                phone: "136****5555",
+                sender: "赵六",
+                senderPhone: "137****6666",
+                time: "2026-02-26 16:20:45"
+            },
+            {
+                orderNo: "WO20260225012",
+                resNo: "-",
+                type: "首保",
+                status: "completed",
+                auditStatus: "approved",
+                vin: "LVS...7777",
+                brand: "比亚迪",
+                model: "T5 电动轻卡",
+                amount: 0.00,
+                customer: "刘女士",
+                contact: "刘梅",
+                phone: "189****1111",
+                sender: "同客户",
+                senderPhone: "189****1111",
+                time: "2026-02-25 09:15:30"
+            },
+            {
+                orderNo: "WO20260227003",
+                resNo: "YY20260227001",
+                type: "召回整改",
+                status: "pending_submit",
+                auditStatus: "rejected",
+                vin: "LVS...8888",
+                brand: "福田戴姆勒",
+                model: "欧曼 GTL",
+                amount: 0.00,
+                customer: "张师傅",
+                contact: "张伟",
+                phone: "133****2222",
+                sender: "李雷",
+                senderPhone: "134****3333",
+                time: "2026-02-27 16:45:20"
+            },
+            {
+                orderNo: "WO20260227004",
+                resNo: "-",
+                type: "质保索赔",
+                status: "pending_dispatch", 
+                auditStatus: "pending", 
+                vin: "LVS...5555",
+                brand: "一汽解放",
+                model: "J7",
+                amount: 0.00,
+                customer: "周先生",
+                contact: "周杰",
+                phone: "155****8888",
+                sender: "同客户",
+                senderPhone: "155****8888",
+                time: "2026-02-27 09:00:00"
+            }
+        ];
+
+        const statusConfig = {
+            'pending_submit': { label: '待提交', class: 'bg-gray-100 text-gray-600' },
+            'pending_dispatch': { label: '待派工', class: 'bg-yellow-50 text-yellow-600 border border-yellow-100' },
+            'processing': { label: '施工中', class: 'bg-blue-50 text-blue-600 border border-blue-100' },
+            'pending_qc': { label: '待质检', class: 'bg-purple-50 text-purple-600 border border-purple-100' },
+            'qc_passed': { label: '已质检', class: 'bg-indigo-50 text-indigo-600 border border-indigo-100' },
+            'completed': { label: '已完结', class: 'bg-green-50 text-green-600 border border-green-100' }
+        };
+
+        // 修改配置：使用背景色类名而非文本颜色类名，实现纯CSS圆点
+        const auditConfig = {
+            'pending': { label: '待审核', bgClass: 'bg-gray-400' },
+            'approved': { label: '审核通过', bgClass: 'bg-green-500' },
+            'rejected': { label: '审核驳回', bgClass: 'bg-red-500' }
+        };
+
+        function renderTable() {
+            const tbody = document.getElementById('orderList');
+            let html = '';
+
+            orders.forEach(order => {
+                const status = statusConfig[order.status];
+                const audit = auditConfig[order.auditStatus];
+
+                html += `
+                <tr class="hover:bg-gray-50 transition-colors group">
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <span class="font-medium text-brand hover:underline cursor-pointer">${order.orderNo}</span>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500">
+                        ${order.resNo}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <span class="text-gray-600">${order.type}</span>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs rounded-full font-medium ${status.class}">${status.label}</span>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <!-- 使用 div 替代文本符号，确保垂直居中对齐 -->
+                            <div class="w-1.5 h-1.5 rounded-full ${audit.bgClass} mr-2"></div>
+                            <span class="text-gray-600 text-xs">${audit.label}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500 font-mono text-xs">
+                        ${order.vin}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-700">
+                        ${order.brand}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-700">
+                        ${order.model}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-left">
+                        <span class="font-bold text-gray-700">¥${order.amount.toLocaleString('en-US', {minimumFractionDigits: 2})}</span>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-900">
+                        ${order.customer}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500">
+                        ${order.contact}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500">
+                        ${order.phone}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-900">
+                        ${order.sender}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500">
+                        ${order.senderPhone}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-gray-500 text-xs font-mono">
+                        ${order.time}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap sticky right-0 bg-white group-hover:bg-gray-50 border-l border-transparent group-hover:border-gray-100 z-10">
+                        <a href="/工单管理/工单处理.html" class="action-btn btn-link-primary">工单处理</a>
+                        ${order.status === 'pending_submit' ? `<span class="btn-divider"></span><a href="/工单管理/创建工单.html?orderNo=${order.orderNo}" class="action-btn btn-link-primary">编辑</a>` : ''}
+                        ${order.status === 'pending_dispatch' ? `<span class="btn-divider"></span><a href="#" class="action-btn btn-link-primary">领料</a>` : ''}
+                    </td>
+                </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        // 确保DOM加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTable();
+        });
+        
+        // 暴露renderTable到全局作用域，供外部调用
+        window.renderTable = renderTable;
+    </script>
+</body>
+</html>

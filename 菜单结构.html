@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小超修车 - 门店管理系统</title>
+    <!-- 引入 RemixIcon 图标库 -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#ff5722', 
+                            hover: '#f44336',
+                            light: '#fff0e6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* --- 全局重置与变量 --- */
+        :root {
+            /* 品牌色 */
+            --primary-color: #FF6600; 
+            
+            /* 侧边栏深色系变量 */
+            --sidebar-bg: #141414;        /* 深黑背景 */
+            --sidebar-sub-bg: #000000;    /* 二级菜单背景 */
+            --sidebar-hover: rgba(255, 255, 255, 0.05); 
+            
+            /* 选中背景：极淡的橙色光晕 (8%透明度) */
+            --sidebar-active-bg: rgba(255, 102, 0, 0.08); 
+            
+            /* 文字颜色 */
+            --text-main: #333333;
+            --text-secondary: #666666;
+            --text-sidebar-normal: #a6a6a6;  
+            --text-sidebar-hover: #ffffff;   
+            --text-sidebar-active: #FF6600;  
+
+            --bg-body: #F5F7FA;       
+            --header-height: 60px;
+            --sidebar-width: 200px;
+            --border-color: #e8e8e8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* --- 侧边栏样式 --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            color: var(--text-sidebar-normal);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            box-shadow: 2px 0 6px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        /* Logo区域调整 */
+        .logo-area {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 20px; /* 稍微减少左右padding给图片更多空间 */
+            background-color: var(--sidebar-bg); 
+            border-bottom: 1px solid rgba(255,255,255,0.05); 
+            gap: 12px; /* 图片和文字的间距 */
+        }
+
+        /* Logo图片样式 */
+        .logo-img {
+            height: 44px; /* 设定高度，留出上下边距 */
+            width: auto;  /* 宽度自适应保持比例 */
+            object-fit: contain; /* 关键属性：保证图片完整显示不裁剪 */
+            border-radius: 4px; /* 轻微圆角，让图片融入感更好 */
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff; 
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        /* 菜单列表 */
+        .menu-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-top: 12px;
+        }
+
+        /* 滚动条样式 */
+        .menu-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        .menu-container::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 2px;
+        }
+
+        .menu-item {
+            position: relative;
+            cursor: pointer;
+            margin: 4px 0; 
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            padding: 14px 24px; 
+            font-size: 14px;
+            font-weight: 400;
+            transition: all 0.2s;
+            color: var(--text-sidebar-normal);
+            border-left: 3px solid transparent; 
+        }
+
+        .menu-title i {
+            font-size: 18px;
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            opacity: 0.8;
+        }
+
+        .menu-title .arrow {
+            margin-left: auto;
+            font-size: 14px;
+            transition: transform 0.3s;
+            margin-right: 0;
+            width: auto;
+            opacity: 0.6;
+        }
+
+        /* 悬停效果 */
+        .menu-item:not(.active) .menu-title:hover {
+            background-color: var(--sidebar-hover);
+            color: var(--text-sidebar-hover);
+        }
+
+        /* 激活状态 */
+        .menu-item.active > .menu-title {
+            background-color: var(--sidebar-active-bg); 
+            color: var(--text-sidebar-active);          
+            border-left-color: var(--primary-color);    
+        }
+
+        .menu-item.active > .menu-title i {
+            opacity: 1;
+        }
+
+        /* 二级菜单 */
+        .submenu {
+            background-color: var(--sidebar-sub-bg); 
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .submenu li {
+            padding: 12px 0 12px 58px; 
+            font-size: 13px;
+            cursor: pointer;
+            color: #888;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .submenu li:hover {
+            color: #fff;
+        }
+
+        .submenu li.active {
+            color: var(--text-sidebar-active);
+            background-color: var(--sidebar-active-bg);
+        }
+
+        .submenu li.active::before {
+            background-color: var(--primary-color);
+        }
+
+        /* 二级菜单选中态点缀 */
+        .submenu li::before {
+            content: "";
+            position: absolute;
+            left: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 4px;
+            background-color: #666;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .submenu li:hover::before {
+            background-color: #fff;
+        }
+
+        .menu-item.expanded .submenu {
+            max-height: 500px; 
+        }
+        
+        .menu-item.expanded .arrow {
+            transform: rotate(180deg);
+        }
+
+        /* --- 主内容区 --- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* 顶部栏 */
+        .header {
+            height: var(--header-height);
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .search-bar {
+            position: relative;
+            width: 360px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            height: 36px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 0 15px 0 36px;
+            font-size: 13px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: #fff;
+        }
+
+        .search-bar input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .icon-btn {
+            font-size: 20px;
+            color: #666;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+        }
+        
+        .icon-btn:hover {
+            color: var(--primary-color);
+        }
+        
+        .icon-btn .badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 6px;
+            height: 6px;
+            background-color: #ff4d4f;
+            border-radius: 50%;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background-color: #FFF7E6;
+            color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            margin-right: 10px;
+            border: 1px solid rgba(255, 102, 0, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 内容展示区 */
+        .content-body {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-body);
+            overflow-y: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+        }
+
+        .empty-img {
+            width: 200px;
+            height: 160px;
+            background: #EBF0F5;
+            margin: 0 auto 24px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .empty-img::after {
+            content: "🚧";
+            font-size: 60px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .empty-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 12px;
+        }
+
+        .empty-desc {
+            font-size: 14px;
+            color: #8c8c8c;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="logo-area">
+            <!-- 替换后的Logo图片 -->
+            <div class="logo-box" style="width: 44px; height: 44px; background: var(--primary-color); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">超修</div>
+            <span class="logo-text">小超修车</span>
+        </div>
+
+        <div class="menu-container">
+            <!-- 一级菜单：金标联盟 (Active State) -->
+            <div class="menu-item active" onclick="selectMenu(this)">
+                <div class="menu-title">
+                    <i class="ri-vip-crown-fill"></i>
+                    <span>金标联盟</span>
+                </div>
+            </div>
+
+            <!-- 一级菜单：工单台 -->
+            <div class="menu-item" onclick="selectMenu(this)">
+                <div class="menu-title">
+                    <i class="ri-computer-line"></i>
+                    <span>工作台</span>
+                </div>
+            </div>
+
+            <!-- 一级菜单：预约管理 -->
+            <div class="menu-item" onclick="selectMenu(this)">
+                <div class="menu-title">
+                    <i class="ri-calendar-check-line"></i>
+                    <span>预约管理</span>
+                </div>
+            </div>
+
+            <!-- 一级菜单：工单管理 (含二级菜单) -->
+            <div class="menu-item has-submenu" id="workOrderMenu">
+                <div class="menu-title" onclick="toggleSubmenu(this)">
+                    <i class="ri-file-list-3-line"></i>
+                    <span>工单管理</span>
+                    <i class="ri-arrow-down-s-line arrow"></i>
+                </div>
+                <ul class="submenu">
+                    <li onclick="selectSubmenu(this)">维保工单</li>
+                    <li onclick="selectSubmenu(this)">救援工单</li>
+                </ul>
+            </div>
+
+            <!-- 一级菜单：索赔管理 (含二级菜单) -->
+            <div class="menu-item has-submenu" id="claimMenu">
+                <div class="menu-title" onclick="toggleSubmenu(this)">
+                    <i class="ri-scales-3-line"></i>
+                    <span>索赔管理</span>
+                    <i class="ri-arrow-down-s-line arrow"></i>
+                </div>
+                <ul class="submenu">
+                    <li onclick="selectSubmenu(this)">索赔单</li>
+                    <li onclick="selectSubmenu(this)">旧件回运</li>
+                </ul>
+            </div>
+
+            <!-- 一级菜单：仓库管理 (含二级菜单) -->
+            <div class="menu-item has-submenu" id="warehouseMenu">
+                <div class="menu-title" onclick="toggleSubmenu(this)">
+                    <i class="ri-store-3-line"></i>
+                    <span>仓库管理</span>
+                    <i class="ri-arrow-down-s-line arrow"></i>
+                </div>
+                <ul class="submenu">
+                    <li onclick="selectSubmenu(this)">入库记录</li>
+                    <li onclick="selectSubmenu(this)">出库记录</li>
+                    <li onclick="selectSubmenu(this)">库存管理</li>
+                </ul>
+            </div>
+
+            <!-- 一级菜单：配件采购 (含二级菜单) -->
+            <div class="menu-item has-submenu" id="purchaseMenu">
+                <div class="menu-title" onclick="toggleSubmenu(this)">
+                    <i class="ri-shopping-cart-2-line"></i>
+                    <span>配件采购</span>
+                    <i class="ri-arrow-down-s-line arrow"></i>
+                </div>
+                <ul class="submenu">
+                    <li onclick="selectSubmenu(this)">配件商城</li>
+                    <li onclick="selectSubmenu(this)">采购需求</li>
+                    <li onclick="selectSubmenu(this)">采购单</li>
+                    <li onclick="selectSubmenu(this)">售后管理</li>
+                </ul>
+            </div>
+
+            <!-- 一级菜单：销售管理 (含二级菜单) -->
+            <div class="menu-item has-submenu" id="salesMenu">
+                <div class="menu-title" onclick="toggleSubmenu(this)">
+                    <i class="ri-shopping-bag-3-line"></i>
+                    <span>销售管理</span>
+                    <i class="ri-arrow-down-s-line arrow"></i>
+                </div>
+                <ul class="submenu">
+                    <li onclick="selectSubmenu(this)">销售单</li>
+                    <li onclick="selectSubmenu(this)">售后管理</li>
+                </ul>
+            </div>
+
+            <!-- 一级菜单：财务管理 (含二级菜单) -->
+            <div class="menu-item has-submenu" id="financeMenu">
+                <div class="menu-title" onclick="toggleSubmenu(this)">
+                    <i class="ri-money-cny-box-line"></i>
+                    <span>财务管理</span>
+                    <i class="ri-arrow-down-s-line arrow"></i>
+                </div>
+                <ul class="submenu">
+                    <li onclick="selectSubmenu(this)">应收结算单</li>
+                    <li onclick="selectSubmenu(this)">应付结算单</li>
+                    <li onclick="selectSubmenu(this)">对账单</li>
+                    <li onclick="selectSubmenu(this)">流水记录</li>
+                    <li onclick="selectSubmenu(this)">发票管理</li>
+                </ul>
+            </div>
+
+            <!-- 一级菜单：客户管理 -->
+            <div class="menu-item" onclick="selectMenu(this)">
+                <div class="menu-title">
+                    <i class="ri-user-heart-line"></i>
+                    <span>客户管理</span>
+                </div>
+            </div>
+
+             <!-- 一级菜单：供应商管理 -->
+             <div class="menu-item" onclick="selectMenu(this)">
+                <div class="menu-title">
+                    <i class="ri-truck-line"></i>
+                    <span>供应商管理</span>
+                </div>
+            </div>
+
+            <!-- 一级菜单：基础档案 (含二级菜单) -->
+            <div class="menu-item has-submenu" id="archiveMenu">
+                <div class="menu-title" onclick="toggleSubmenu(this)">
+                    <i class="ri-archive-line"></i>
+                    <span>基础档案</span>
+                    <i class="ri-arrow-down-s-line arrow"></i>
+                </div>
+                <ul class="submenu">
+                    <li onclick="selectSubmenu(this)">工时档案</li>
+                    <li onclick="selectSubmenu(this)">配件档案</li>
+                    <li onclick="selectSubmenu(this)">EPC</li>
+                    <li onclick="selectSubmenu(this)">本店档案</li>
+                </ul>
+            </div>
+
+            <!-- 一级菜单：系统管理 -->
+            <div class="menu-item" onclick="selectMenu(this)">
+                <div class="menu-title">
+                    <i class="ri-settings-3-line"></i>
+                    <span>系统管理</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 顶部栏 -->
+        <header class="header">
+            <div class="search-bar">
+                <i class="ri-search-line"></i>
+                <input type="text" placeholder="搜索车牌 / 工单号 / 手机号 / 品牌...">
+            </div>
+
+            <div class="header-right">
+                <div class="icon-btn">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="badge"></span>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar">超</div>
+                    <div class="user-info">
+                        <span class="user-name">小超</span>
+                        <span class="user-role">旗舰店长 <i class="ri-arrow-down-s-fill" style="font-size:10px; color:#ccc;"></i></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内容区域 -->
+        <div class="content-body">
+            <div class="empty-state">
+                <div class="empty-img"></div>
+                <h2 class="empty-title">系统建设中</h2>
+                <p class="empty-desc">该模块正在进行功能迭代，敬请期待。</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 菜单点击激活逻辑
+        function selectMenu(element) {
+            // 移除所有一级菜单的active状态
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // 移除所有二级菜单的active状态
+            document.querySelectorAll('.submenu li').forEach(item => {
+                item.classList.remove('active');
+            });
+            // 排除有子菜单的父级项本身
+            if(!element.classList.contains('has-submenu')) {
+                element.classList.add('active');
+            }
+            
+            // 加载对应内容
+            const menuText = element.querySelector('.menu-title span').textContent;
+            loadMenuContent(menuText);
+        }
+
+        // 打开弹窗 - 暴露到全局作用域
+        window.openOrderModal = function() {
+            console.log('openOrderModal called');
+            const modal = document.getElementById('orderTypeModal');
+            console.log('Modal element:', modal);
+            if (modal) {
+                console.log('Modal found, setting display to flex');
+                modal.style.display = 'flex';
+                // 强制重绘以触发动画
+                setTimeout(() => {
+                    console.log('Adding show class to modal');
+                    modal.classList.add('show');
+                }, 10);
+            } else {
+                console.log('Modal not found!');
+            }
+        };
+
+        // 关闭弹窗 - 暴露到全局作用域
+        window.closeOrderModal = function() {
+            const modal = document.getElementById('orderTypeModal');
+            if (modal) {
+                modal.classList.remove('show');
+                // 等待动画结束后隐藏
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                }, 300); // 对应动画时间
+            }
+        };
+
+        // 选择类型后的操作 - 暴露到全局作用域
+        window.selectType = function(typeName) {
+            console.log('选择了工单类型：', typeName);
+            
+            // 关闭弹窗
+            window.closeOrderModal();
+            
+            // 跳转到创建工单页面
+            window.location.href = '工单管理/创建工单.html';
+        };
+
+        // 初始化事件绑定
+        function initEventBindings() {
+            console.log('initEventBindings called');
+            // 为所有开单按钮添加点击事件
+            const openOrderButtons = document.querySelectorAll('.action-btn.btn-link-primary');
+            console.log('Found openOrderButtons:', openOrderButtons.length);
+            openOrderButtons.forEach(button => {
+                console.log('Button text:', button.textContent.trim());
+                if (button.textContent.trim() === '开单') {
+                    console.log('Adding click event to 开单 button');
+                    button.addEventListener('click', function() {
+                        console.log('开单 button clicked');
+                        window.openOrderModal();
+                    });
+                }
+            });
+
+            // 点击遮罩层空白处关闭弹窗
+            const modal = document.getElementById('orderTypeModal');
+            console.log('Modal element in initEventBindings:', modal);
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        window.closeOrderModal();
+                    }
+                });
+            }
+        }
+
+        // 加载菜单内容
+        function loadMenuContent(menuText) {
+            const contentBody = document.querySelector('.content-body');
+            
+            if (menuText === '预约管理') {
+                // 加载预约管理列表内容
+                console.log('开始加载预约管理列表');
+                fetch('预约管理/预约管理列表.html')
+                    .then(response => response.text())
+                    .then(data => {
+                        console.log('预约管理列表加载完成，开始设置innerHTML');
+                        contentBody.innerHTML = data;
+                        // 手动执行事件绑定
+                        setTimeout(() => {
+                            console.log('调用initEventBindings');
+                            initEventBindings();
+                        }, 100);
+                    })
+                    .catch(error => {
+                        console.error('加载预约管理列表失败:', error);
+                        contentBody.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-img"></div>
+                                <h2 class="empty-title">加载失败</h2>
+                                <p class="empty-desc">无法加载预约管理列表，请刷新页面重试。</p>
+                            </div>
+                        `;
+                    });
+            } else if (menuText === '金标联盟') {
+                // 加载金标认证中心内容
+                console.log('开始加载金标认证中心');
+                fetch('金标联盟首页/金标认证中心.html')
+                    .then(response => response.text())
+                    .then(data => {
+                        console.log('金标认证中心加载完成，开始设置innerHTML');
+                        contentBody.innerHTML = data;
+                        // 手动设置事件委托
+                        setTimeout(() => {
+                            console.log('设置金标认证中心事件委托');
+                            // 定义openDetail函数
+                            window.openDetail = function(brandKey) {
+                                window.location.href = '菜单结构.html?brand=' + brandKey;
+                            };
+                            // 设置事件委托
+                            const brandGrids = document.querySelectorAll('.brand-grid');
+                            brandGrids.forEach(brandGrid => {
+                                brandGrid.addEventListener('click', function(e) {
+                                    const brandCard = e.target.closest('.brand-card');
+                                    if (brandCard && !brandCard.classList.contains('unauth')) {
+                                        const brandKey = brandCard.getAttribute('data-brand');
+                                        if (brandKey) {
+                                            window.openDetail(brandKey);
+                                        }
+                                    }
+                                });
+                            });
+                        }, 100);
+                    })
+                    .catch(error => {
+                        console.error('加载金标认证中心失败:', error);
+                        contentBody.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-img"></div>
+                                <h2 class="empty-title">加载失败</h2>
+                                <p class="empty-desc">无法加载金标认证中心，请刷新页面重试。</p>
+                            </div>
+                        `;
+                    });
+            } else if (menuText === '维保工单') {
+                // 加载维保工单列表内容
+                console.log('开始加载维保工单列表');
+                fetch('工单管理/维保工单列表.html')
+                    .then(response => response.text())
+                    .then(data => {
+                        console.log('维保工单列表加载完成，开始设置innerHTML');
+                        // 提取main标签内的内容
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(data, 'text/html');
+                        const mainContent = doc.querySelector('main');
+                        if (mainContent) {
+                            // 提取样式
+                            const styleElement = doc.querySelector('style');
+                            let styleHtml = '';
+                            if (styleElement) {
+                                styleHtml = `<style>${styleElement.textContent}</style>`;
+                            }
+                            
+                            // 组合样式和内容
+                            contentBody.innerHTML = styleHtml + mainContent.innerHTML;
+                            
+                            // 提取并执行脚本内容
+                            const scripts = doc.querySelectorAll('script');
+                            let scriptIndex = 0;
+                            
+                            function executeNextScript() {
+                                if (scriptIndex >= scripts.length) {
+                                    // 所有脚本执行完成后，调用renderTable
+                                    console.log('所有脚本执行完成，调用renderTable');
+                                    setTimeout(() => {
+                                        if (typeof window.renderTable === 'function') {
+                                            console.log('调用renderTable');
+                                            window.renderTable();
+                                            console.log('renderTable() 执行成功');
+                                        } else {
+                                            console.error('renderTable函数未定义');
+                                        }
+                                    }, 100);
+                                    return;
+                                }
+                                
+                                const script = scripts[scriptIndex];
+                                const scriptCode = script.textContent;
+                                scriptIndex++;
+                                
+                                // 直接执行脚本代码，使用window.eval确保在全局作用域执行
+                                try {
+                                    console.log(`执行脚本 ${scriptIndex}`);
+                                    window.eval(scriptCode);
+                                    // 立即执行下一个脚本
+                                    executeNextScript();
+                                } catch (error) {
+                                    console.error(`脚本 ${scriptIndex} 执行失败:`, error);
+                                    // 继续执行下一个脚本
+                                    executeNextScript();
+                                }
+                            }
+                            
+                            // 开始执行脚本
+                            executeNextScript();
+                        } else {
+                            throw new Error('未找到main标签');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('加载维保工单列表失败:', error);
+                        contentBody.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-img"></div>
+                                <h2 class="empty-title">加载失败</h2>
+                                <p class="empty-desc">无法加载维保工单列表，请刷新页面重试。</p>
+                            </div>
+                        `;
+                    });
+            } else if (menuText === '索赔单') {
+                // 加载索赔单列表内容
+                console.log('开始加载索赔单列表');
+                fetch('索赔管理/索赔单列表.html')
+                    .then(response => response.text())
+                    .then(data => {
+                        console.log('索赔单列表加载完成，开始设置innerHTML');
+                        // 提取main标签内的内容
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(data, 'text/html');
+                        const mainContent = doc.querySelector('main');
+                        if (mainContent) {
+                            // 提取样式
+                            const styleElement = doc.querySelector('style');
+                            let styleHtml = '';
+                            if (styleElement) {
+                                styleHtml = `<style>${styleElement.textContent}</style>`;
+                            }
+                            
+                            // 组合样式和内容
+                            contentBody.innerHTML = styleHtml + mainContent.innerHTML;
+                            
+                            // 提取并执行脚本内容
+                            const scripts = doc.querySelectorAll('script');
+                            let scriptIndex = 0;
+                            
+                            function executeNextScript() {
+                                if (scriptIndex >= scripts.length) {
+                                    // 所有脚本执行完成后，调用renderTable
+                                    console.log('所有脚本执行完成，调用renderTable');
+                                    setTimeout(() => {
+                                        if (typeof window.renderTable === 'function') {
+                                            console.log('调用renderTable');
+                                            window.renderTable();
+                                            console.log('renderTable() 执行成功');
+                                        } else {
+                                            console.error('renderTable函数未定义');
+                                        }
+                                    }, 100);
+                                    return;
+                                }
+                                
+                                const script = scripts[scriptIndex];
+                                const scriptCode = script.textContent;
+                                scriptIndex++;
+                                
+                                // 直接执行脚本代码，使用window.eval确保在全局作用域执行
+                                try {
+                                    console.log(`执行脚本 ${scriptIndex}`);
+                                    window.eval(scriptCode);
+                                    // 立即执行下一个脚本
+                                    executeNextScript();
+                                } catch (error) {
+                                    console.error(`脚本 ${scriptIndex} 执行失败:`, error);
+                                    // 继续执行下一个脚本
+                                    executeNextScript();
+                                }
+                            }
+                            
+                            // 开始执行脚本
+                            executeNextScript();
+                        } else {
+                            throw new Error('未找到main标签');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('加载索赔单列表失败:', error);
+                        contentBody.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-img"></div>
+                                <h2 class="empty-title">加载失败</h2>
+                                <p class="empty-desc">无法加载索赔单列表，请刷新页面重试。</p>
+                            </div>
+                        `;
+                    });
+            } else if (menuText === '旧件回运') {
+                // 旧件回运显示建设中
+                contentBody.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-img"></div>
+                        <h2 class="empty-title">系统建设中</h2>
+                        <p class="empty-desc">该模块正在进行功能迭代，敬请期待。</p>
+                    </div>
+                `;
+            } else if (menuText === '工单处理') {
+                // 加载工单处理页面内容
+                console.log('开始加载工单处理页面');
+                fetch('工单管理/工单处理.html')
+                    .then(response => response.text())
+                    .then(data => {
+                        console.log('工单处理页面加载完成，开始设置innerHTML');
+                        // 提取container标签内的内容
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(data, 'text/html');
+                        const container = doc.querySelector('.container');
+                        if (container) {
+                            contentBody.innerHTML = container.innerHTML;
+                            // 提取并执行脚本代码
+                            setTimeout(() => {
+                                console.log('执行工单处理页面脚本');
+                                const scripts = doc.querySelectorAll('script');
+                                scripts.forEach(script => {
+                                    const scriptCode = script.textContent;
+                                    // 直接执行脚本代码
+                                    eval(scriptCode);
+                                });
+                            }, 100);
+                        } else {
+                            throw new Error('未找到container标签');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('加载工单处理页面失败:', error);
+                        contentBody.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-img"></div>
+                                <h2 class="empty-title">加载失败</h2>
+                                <p class="empty-desc">无法加载工单处理页面，请刷新页面重试。</p>
+                            </div>
+                        `;
+                    });
+            } else {
+                // 其他菜单显示默认内容
+                contentBody.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-img"></div>
+                        <h2 class="empty-title">系统建设中</h2>
+                        <p class="empty-desc">该模块正在进行功能迭代，敬请期待。</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 子菜单展开逻辑
+        function toggleSubmenu(titleElement) {
+            const menuItem = titleElement.parentElement;
+            menuItem.classList.toggle('expanded');
+        }
+        
+        // 子菜单点击逻辑
+        function selectSubmenu(element) {
+            // 移除所有子菜单的选中状态
+            document.querySelectorAll('.submenu li').forEach(item => {
+                item.classList.remove('active');
+            });
+            // 设置当前子菜单为选中状态
+            element.classList.add('active');
+            
+            // 移除所有一级菜单的选中状态
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // 设置父级一级菜单为选中状态
+            const parentMenuItem = element.closest('.menu-item');
+            if (parentMenuItem) {
+                parentMenuItem.classList.add('active');
+            }
+            
+            // 加载对应内容
+            const menuText = element.textContent;
+            loadMenuContent(menuText);
+        }
+
+        // 从URL获取品牌参数
+        function getBrandFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('brand');
+        }
+
+        // 默认展开工单管理和索赔管理以便预览效果，并默认加载金标认证中心
+        document.addEventListener('DOMContentLoaded', () => {
+            const workOrderMenu = document.getElementById('workOrderMenu');
+            if(workOrderMenu) {
+                workOrderMenu.classList.add('expanded');
+            }
+            
+            const claimMenu = document.getElementById('claimMenu');
+            if(claimMenu) {
+                claimMenu.classList.add('expanded');
+            }
+            
+            // 检查URL是否包含品牌参数
+            const brandKey = getBrandFromUrl();
+            // 检查URL是否包含菜单参数
+            const urlParams = new URLSearchParams(window.location.search);
+            const menuParam = urlParams.get('menu');
+            
+            if (brandKey) {
+                // 如果有品牌参数，加载品牌介绍页面
+                loadBrandDetail(brandKey);
+            } else if (menuParam) {
+                // 如果有菜单参数，加载对应菜单内容
+                loadMenuContent(menuParam);
+                // 高亮对应的菜单项
+                if (menuParam === '维保工单' || menuParam === '救援工单') {
+                    // 展开工单管理菜单
+                    const workOrderMenu = document.getElementById('workOrderMenu');
+                    if (workOrderMenu) {
+                        workOrderMenu.classList.add('expanded');
+                        workOrderMenu.classList.add('active');
+                        // 高亮对应的二级菜单项
+                        const submenuItems = workOrderMenu.querySelectorAll('.submenu li');
+                        submenuItems.forEach(item => {
+                            if (item.textContent === menuParam) {
+                                item.classList.add('active');
+                            } else {
+                                item.classList.remove('active');
+                            }
+                        });
+                    }
+                } else if (menuParam === '索赔单' || menuParam === '旧件回运') {
+                    // 展开索赔管理菜单
+                    const claimMenu = document.getElementById('claimMenu');
+                    if (claimMenu) {
+                        claimMenu.classList.add('expanded');
+                        claimMenu.classList.add('active');
+                        // 高亮对应的二级菜单项
+                        const submenuItems = claimMenu.querySelectorAll('.submenu li');
+                        submenuItems.forEach(item => {
+                            if (item.textContent === menuParam) {
+                                item.classList.add('active');
+                            } else {
+                                item.classList.remove('active');
+                            }
+                        });
+                    }
+                } else if (menuParam === '索赔管理') {
+                    // 展开索赔管理菜单并加载索赔单列表
+                    const claimMenu = document.getElementById('claimMenu');
+                    if (claimMenu) {
+                        claimMenu.classList.add('expanded');
+                        claimMenu.classList.add('active');
+                        // 高亮索赔单二级菜单项
+                        const submenuItems = claimMenu.querySelectorAll('.submenu li');
+                        submenuItems.forEach(item => {
+                            if (item.textContent === '索赔单') {
+                                item.classList.add('active');
+                            } else {
+                                item.classList.remove('active');
+                            }
+                        });
+                    }
+                    // 加载索赔单列表内容
+                    loadMenuContent('索赔单');
+                } else {
+                    // 处理一级菜单项
+                    // 清除所有二级菜单的选中状态
+                    document.querySelectorAll('.submenu li').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    const menuItems = document.querySelectorAll('.menu-item');
+                    menuItems.forEach(item => {
+                        const menuText = item.querySelector('.menu-title span').textContent;
+                        if (menuText === menuParam) {
+                            item.classList.add('active');
+                        } else {
+                            item.classList.remove('active');
+                        }
+                    });
+                }
+            } else {
+                // 否则默认加载金标认证中心
+                loadMenuContent('金标联盟');
+            }
+        });
+
+        // 加载品牌介绍页面
+        function loadBrandDetail(brandKey) {
+            const contentBody = document.querySelector('.content-body');
+            console.log('开始加载品牌介绍页面:', brandKey);
+            
+            // 先设置URL参数，这样品牌介绍页面的getBrandFromUrl函数就能获取到品牌参数
+            const url = new URL(window.location.href);
+            url.searchParams.set('brand', brandKey);
+            window.history.replaceState({}, '', url.toString());
+            
+            fetch('金标联盟首页/品牌介绍.html')
+                .then(response => response.text())
+                .then(data => {
+                    console.log('品牌介绍页面加载完成，开始设置innerHTML');
+                    contentBody.innerHTML = data;
+                    
+                    // 提取并执行脚本代码
+                    const scripts = contentBody.querySelectorAll('script');
+                    scripts.forEach(script => {
+                        console.log('执行脚本代码');
+                        const scriptCode = script.textContent;
+                        eval(scriptCode);
+                    });
+                    
+                    // 重新定义backToList函数，确保返回菜单结构页面
+                    window.backToList = function() {
+                        window.location.href = '菜单结构.html';
+                    };
+                    
+                    // 调用initPage函数
+                    if (window.initPage) {
+                        console.log('调用initPage函数，品牌参数:', brandKey);
+                        // 直接传递品牌参数给initPage函数
+                        window.initPage(brandKey);
+                    } else {
+                        console.error('initPage函数不存在');
+                    }
+                })
+                .catch(error => {
+                    console.error('加载品牌介绍页面失败:', error);
+                    contentBody.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-img"></div>
+                            <h2 class="empty-title">加载失败</h2>
+                            <p class="empty-desc">无法加载品牌介绍页面，请刷新页面重试。</p>
+                        </div>
+                    `;
+                });
+        }
+    </script>
+</body>
+</html>

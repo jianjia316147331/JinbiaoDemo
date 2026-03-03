@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金标联盟认证中心</title>
+    <!-- 引入 FontAwesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* --- 主题色系：活力橙 --- */
+            --primary-color: #FF6B00; /* 主品牌色 */
+            --primary-hover: #E65100;
+            --primary-light: #FFF7ED; /* 浅橙色背景 */
+            
+            /* 深色侧边栏 */
+            --sidebar-bg: #000000; /* 纯黑背景 */
+            --sidebar-text: #9CA3AF;
+            --sidebar-active-bg: rgba(255, 107, 0, 0.08); 
+            
+            /* 背景与卡片 */
+            --bg-body: #F3F4F6;
+            --card-bg: #FFFFFF;
+            
+            /* 辅助色 */
+            --hero-bg-start: #1C1917; 
+            --hero-bg-end: #431407;   
+            
+            /* 状态色 */
+            --status-auth-bg: #ECFDF5;
+            --status-auth-text: #059669;
+            
+            /* 阴影与圆角 */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius-lg: 16px;
+            --radius-md: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Inter', "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            color: #374151;
+        }
+
+        /* --- 主内容区 --- */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* --- 页面容器 --- */
+        .page-container {
+            padding: 8px 16px;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* --- 品牌列表区域 --- */
+        .brand-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+            width: 100%;
+        }
+
+        /* --- 视图切换逻辑 --- */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 金标联盟 Dashboard --- */
+        .alliance-hero {
+            background: linear-gradient(135deg, var(--hero-bg-start) 0%, var(--hero-bg-end) 100%);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            color: white;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .alliance-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 107, 0, 0.15) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-content { position: relative; z-index: 1; }
+        .hero-title {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--primary-color); 
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        .hero-subtitle {
+            font-size: 15px;
+            color: #9CA3AF;
+            margin-bottom: 32px;
+            max-width: 700px;
+            line-height: 1.6;
+        }
+        .hero-subtitle strong {
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 17px;
+            margin: 0 4px;
+        }
+        .stats-grid { display: flex; gap: 40px; }
+        .stat-item { display: flex; flex-direction: column; }
+        .stat-label { font-size: 13px; color: #9CA3AF; margin-bottom: 4px; text-transform: uppercase; }
+        .stat-value { font-size: 36px; font-weight: 700; color: white; line-height: 1; min-width: 40px; display: inline-block; }
+        .stat-value.highlight { color: var(--primary-color); font-size: 36px; }
+        .hero-btn {
+            position: absolute; top: 40px; right: 40px;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; cursor: pointer;
+            backdrop-filter: blur(4px); display: flex; align-items: center; gap: 8px;
+        }
+
+        /* --- 品牌列表区域 --- */
+        .section-wrapper { margin-bottom: 48px; }
+        .section-header { display: flex; align-items: center; margin-bottom: 24px; }
+        .section-icon {
+            display: flex; align-items: center; justify-content: center; margin-right: 8px;
+        }
+        .section-title { font-size: 20px; font-weight: 700; color: #111827; }
+        .brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+        
+        .brand-card {
+            background: var(--card-bg); border: 1px solid #E5E7EB; border-radius: var(--radius-lg);
+            padding: 24px; display: flex; flex-direction: column; align-items: center;
+            transition: all 0.3s ease; position: relative; cursor: pointer;
+        }
+        .brand-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: #FED7AA; }
+        .brand-card.unauth { border-style: dashed; background: #F9FAFB; cursor: default; }
+        .brand-card.unauth:hover { transform: none; box-shadow: none; border-color: #D1D5DB; }
+        
+        .auth-badge {
+            position: absolute; top: 16px; right: 16px; background: var(--status-auth-bg);
+            color: var(--status-auth-text); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+        }
+        .brand-logo-wrapper {
+            width: 72px; height: 72px; background: #FFFFFF; border: 1px solid #F3F4F6;
+            border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; font-size: 28px; color: #4B5563; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .brand-name { font-size: 16px; font-weight: 700; color: #1F2937; margin-bottom: 4px; }
+        .brand-desc { font-size: 12px; color: #9CA3AF; margin-bottom: 20px; text-align: center; }
+        
+        .action-btn {
+            width: 100%; padding: 10px 0; border-radius: 8px; font-size: 13px; font-weight: 500;
+            cursor: pointer; transition: all 0.2s; border: 1px solid transparent;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn-view { background: var(--primary-light); color: var(--primary-color); }
+        .btn-apply { background: white; border-color: #D1D5DB; color: #6B7280; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="page-container">
+            
+            <!-- 视图1：金标联盟列表页 -->
+            <div id="view-list" class="view-section active">
+                
+                <!-- 头部看板 -->
+                <div class="alliance-hero">
+                    <button class="hero-btn"><i class="fa-solid fa-certificate"></i> 查看授权书</button>
+                    <div class="hero-content">
+                        <div class="hero-title">金标联盟认证中心</div>
+                        <div class="hero-subtitle">
+                            您是 <strong>LV.5 旗舰店</strong>，享有全系品牌原厂件直供与技术支持权限。
+                        </div>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-label">已授权品牌</div>
+                                <div class="stat-value highlight">3</div> <!-- 更新为3家（人保移出） -->
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">待申请品牌</div>
+                                <div class="stat-value">6</div> <!-- 更新为6家（含人保） -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. 主机厂列表 -->
+                <div class="section-wrapper">
+                    <div class="section-header">
+                        <div class="section-icon" style="color: #991B1B;"><i class="fa-solid fa-truck-front"></i></div>
+                        <div class="section-title">主机厂 (OEM)</div>
+                    </div>
+                    <div class="brand-grid">
+                        <!-- 已授权 -->
+                        <div class="brand-card" data-brand="saic">
+                            <div class="auth-badge"><i class="fa-solid fa-check-circle"></i> 已授权</div>
+                            <div class="brand-logo-wrapper" style="color: #991B1B;">
+                                <i class="fa-solid fa-truck-moving"></i>
+                            </div>
+                            <div class="brand-name">上汽跃进</div>
+                            <div class="brand-desc">商用车 / 轻卡</div>
+                            <button class="action-btn btn-view">进入品牌专区 <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i></button>
+                        </div>
+
+                        <!-- 未授权... -->
+                        <div class="brand-card unauth">
+                            <div class="brand-logo-wrapper">
+                                <span style="font-weight:800; font-size: 20px;">SX</span>
+                            </div>
+                            <div class="brand-name">陕汽商用车</div>
+                            <div class="brand-desc">重卡 / 物流</div>
+                            <button class="action-btn btn-apply">申请授权</button>
+                        </div>
+                        <div class="brand-card unauth">
+                            <div class="brand-logo-wrapper">
+                                <span style="font-weight:800; font-size: 18px;">Ruichi</span>
+                            </div>
+                            <div class="brand-name">瑞驰新能源</div>
+                            <div class="brand-desc">电动物流车</div>
+                            <button class="action-btn btn-apply">申请授权</button>
+                        </div>
+                        <div class="brand-card unauth">
+                            <div class="brand-logo-wrapper">
+                                <span style="font-weight:800; font-size: 16px;">GEELY</span>
+                            </div>
+                            <div class="brand-name">吉利商用车</div>
+                            <div class="brand-desc">远程汽车</div>
+                            <button class="action-btn btn-apply">申请授权</button>
+                        </div>
+                        <div class="brand-card unauth">
+                            <div class="brand-logo-wrapper">
+                                <i class="fa-solid fa-dragon"></i>
+                            </div>
+                            <div class="brand-name">贵州壁虎</div>
+                            <div class="brand-desc">特种车辆</div>
+                            <button class="action-btn btn-apply">申请授权</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 保险公司列表 -->
+                <div class="section-wrapper">
+                    <div class="section-header">
+                        <div class="section-icon" style="color: #059669;"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="section-title">保险公司 (Insurance)</div>
+                    </div>
+                    <div class="brand-grid">
+                        <!-- 已授权 -->
+                         <div class="brand-card" data-brand="zhongan">
+                            <div class="auth-badge"><i class="fa-solid fa-check-circle"></i> 已授权</div>
+                            <div class="brand-logo-wrapper" style="color: #059669;">
+                                <i class="fa-solid fa-heart-pulse"></i>
+                            </div>
+                            <div class="brand-name">众安保险</div>
+                            <div class="brand-desc">互联网车险直赔</div>
+                            <button class="action-btn btn-view">进入品牌专区 <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i></button>
+                        </div>
+                        
+                        <!-- 人保改为未授权 -->
+                        <div class="brand-card unauth">
+                            <div class="brand-logo-wrapper" style="color: #059669;">
+                                <span style="font-weight: 800; font-size: 22px;">PICC</span>
+                            </div>
+                            <div class="brand-name">中国人民保险</div>
+                            <div class="brand-desc">车险定损理赔</div>
+                            <button class="action-btn btn-apply">申请授权</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 核心零部件厂列表 -->
+                <div class="section-wrapper">
+                    <div class="section-header">
+                        <div class="section-icon" style="color: #2563EB;"><i class="fa-solid fa-gears"></i></div>
+                        <div class="section-title">核心零部件厂 (Core Parts)</div>
+                    </div>
+                    <div class="brand-grid">
+                        <!-- 已授权 -->
+                        <div class="brand-card" data-brand="inovance">
+                            <div class="auth-badge"><i class="fa-solid fa-check-circle"></i> 已授权</div>
+                            <div class="brand-logo-wrapper" style="color: #2563EB;">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <div class="brand-name">汇川技术</div>
+                            <div class="brand-desc">电控 / 驱动系统</div>
+                            <button class="action-btn btn-view">进入品牌专区 <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i></button>
+                        </div>
+                        <div class="brand-card unauth">
+                            <div class="brand-logo-wrapper" style="color: #2563EB;">
+                                <span style="font-weight:800; font-size: 14px;">TOMPS</span>
+                            </div>
+                            <div class="brand-name">汤普锐斯</div>
+                            <div class="brand-desc">动力电池系统</div>
+                            <button class="action-btn btn-apply">申请授权</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // 品牌数据配置
+        const brandData = {
+            'saic': {
+                name: '上汽跃进',
+                tag: '主机厂',
+                themeColor: '#991B1B', // 深红色
+                logoColor: '#991B1B',
+                iconClass: 'fa-solid fa-truck-moving',
+                desc: '上汽跃进是上汽集团旗下商用车品牌，提供全系列轻卡、新能源物流车产品。授权门店可享受原厂技术支持与全网派单服务。',
+                capabilities: [
+                    { title: 'EPC查询', sub: '原厂配件目录精准锁定' },
+                    { title: '全渠道派单', sub: '主机厂客源直接导入' },
+                    { title: '质保索赔', sub: '三包索赔在线申报' },
+                    { title: '原厂件直采', sub: '4S店同源正品保障' },
+                    { title: '在线结算', sub: '服务费T+1自动到账' },
+                    { title: '技术支持', sub: '疑难杂症专家远程会诊' }
+                ]
+            },
+            'zhongan': {
+                name: '众安保险',
+                tag: '保险公司',
+                themeColor: '#047857', // 绿色
+                logoColor: '#047857',
+                iconClass: 'fa-solid fa-heart-pulse',
+                desc: '众安在线财产保险股份有限公司。授权门店可进行车险快速定损、直赔服务，享受保险公司系统直连的便捷结算通道。',
+                capabilities: [
+                    { title: '快速定损', sub: 'AI辅助视频定损' },
+                    { title: '直赔通道', sub: '免垫付快速理赔' },
+                    { title: '送修资源', sub: '出险车辆定向推修' }
+                ]
+            },
+            'inovance': {
+                name: '汇川技术',
+                tag: '核心零部件',
+                themeColor: '#1E40AF', // 蓝色
+                logoColor: '#1E40AF',
+                iconClass: 'fa-solid fa-microchip',
+                desc: '深圳市汇川技术股份有限公司。作为新能源汽车核心零部件供应商，授权小超修车进行电控系统、驱动电机的专业检测与维修服务。',
+                capabilities: [
+                    { title: '电控诊断', sub: '专用设备数据流读取' },
+                    { title: '部件更换', sub: '原厂电驱总成订购' },
+                    { title: '技术培训', sub: '高压电工专项认证' }
+                ]
+            }
+        };
+
+        // 打开详情页 - 暴露到全局作用域
+        window.openDetail = function(brandKey) {
+            // 重定向到菜单结构页面，并传递品牌参数
+            window.location.href = '../菜单结构.html?brand=' + brandKey;
+        }
+
+        // 事件委托处理品牌卡片点击
+        document.addEventListener('DOMContentLoaded', function() {
+            const brandGrid = document.querySelector('.brand-grid');
+            if (brandGrid) {
+                brandGrid.addEventListener('click', function(e) {
+                    const brandCard = e.target.closest('.brand-card');
+                    if (brandCard && !brandCard.classList.contains('unauth')) {
+                        const brandKey = brandCard.getAttribute('data-brand');
+                        if (brandKey) {
+                            window.openDetail(brandKey);
+                        }
+                    }
+                });
+            }
+        });
+
+    </script>
+</body>
+</html>

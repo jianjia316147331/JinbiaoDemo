@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品牌介绍</title>
+    <!-- 引入 FontAwesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* --- 主题色系：活力橙 --- */
+            --primary-color: #FF6B00; /* 主品牌色 */
+            --primary-hover: #E65100;
+            --primary-light: #FFF7ED; /* 浅橙色背景 */
+            
+            /* 背景与卡片 */
+            --bg-body: #F3F4F6;
+            --card-bg: #FFFFFF;
+            
+            /* 阴影与圆角 */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius-lg: 16px;
+            --radius-md: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Inter', "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            color: #374151;
+        }
+
+        /* --- 主内容区 --- */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* --- 页面容器 --- */
+        .page-container {
+            padding: 8px 16px;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* --- 视图切换逻辑 --- */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 详情页样式 --- */
+        
+        /* 顶部红色大卡片 */
+        .banner-card-new {
+            background-color: #991B1B; /* 默认红 */
+            border-radius: 20px;
+            padding: 40px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            box-shadow: 0 10px 30px -10px rgba(153, 27, 27, 0.5);
+            min-height: 240px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        /* 返回按钮样式 */
+        .banner-back-btn {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            background: rgba(0, 0, 0, 0.25); /* 深色半透明背景 */
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 10;
+            transition: all 0.2s;
+        }
+        .banner-back-btn:hover {
+            background: rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* 卡片右侧装饰圆 */
+        .banner-card-new::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -5%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* 纯白 Logo 块 */
+        .banner-logo-box {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 16px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #991B1B; 
+            margin-left: 10px;
+            margin-top: 30px;
+        }
+
+        .banner-info {
+            flex: 1;
+            z-index: 2;
+            margin-top: 30px;
+        }
+
+        .banner-title-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .banner-title {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .banner-tag {
+            font-size: 12px;
+            border: 1px solid rgba(255,255,255,0.6);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .banner-desc {
+            font-size: 14px;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.9);
+            max-width: 800px;
+            margin-bottom: 24px;
+        }
+
+        .banner-links {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .banner-link-item {
+            cursor: pointer;
+            opacity: 0.9;
+        }
+        .banner-link-item:hover { opacity: 1; text-decoration: underline; }
+
+        /* 能力标题 */
+        .cap-section-title-new {
+            font-size: 20px;
+            font-weight: 800;
+            color: #111827;
+            margin: 40px 0 24px;
+            display: flex;
+            align-items: center;
+        }
+        .cap-section-title-new::before {
+            content: '';
+            display: block;
+            width: 5px;
+            height: 24px;
+            background: #000;
+            margin-right: 12px;
+            border-radius: 2px;
+        }
+
+        /* 能力卡片网格 */
+        .cap-grid-new {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            width: 100%;
+        }
+
+        .cap-card-new {
+            background: white;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            border: 1px solid #F3F4F6;
+            transition: all 0.2s;
+        }
+        .cap-card-new:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        /* 调整1：能力图标背景，默认使用品牌色，不再是灰色 */
+        .cap-icon-bg {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-light); /* 默认橙色背景 */
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color); /* 默认橙色图标 */
+            font-size: 32px;
+        }
+
+        .cap-title-new {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1F2937;
+            margin-bottom: 8px;
+        }
+
+        /* 调整2：能力副标题颜色，加深，不再是浅灰 */
+        .cap-subtitle-new {
+            font-size: 13px;
+            color: #334155; /* 深蓝灰，清晰可见，不显置灰 */
+            line-height: 1.5;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="page-container">
+            
+            <!-- 视图2：品牌详情页 -->
+            <div id="view-detail" class="view-section active">
+                
+                <!-- 红色卡片 Banner -->
+                <div class="banner-card-new" id="detail-banner-card">
+                    <!-- 返回按钮 -->
+                    <button class="banner-back-btn" onclick="backToList()">
+                        <i class="fa-solid fa-arrow-left"></i> 返回金标联盟
+                    </button>
+
+                    <div class="banner-logo-box" id="detail-logo-box">
+                        <!-- JS注入图标 -->
+                    </div>
+                    <div class="banner-info">
+                        <div class="banner-title-row">
+                            <div class="banner-title" id="detail-title">品牌名称</div>
+                            <div class="banner-tag" id="detail-tag">品牌类型</div>
+                        </div>
+                        <div class="banner-desc" id="detail-desc">
+                            品牌描述信息
+                        </div>
+                        <div class="banner-links">
+                            <span class="banner-link-item">官方直连</span>
+                            <span class="banner-link-item">信用背书</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 能力标题 -->
+                <div class="cap-section-title-new">已授权核心能力</div>
+
+                <!-- 能力网格 -->
+                <div class="cap-grid-new" id="detail-cap-grid">
+                    <!-- JS 生成卡片 -->
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // 品牌数据配置
+        window.brandData = {
+            'saic': {
+                name: '上汽跃进',
+                tag: '主机厂',
+                themeColor: '#991B1B', // 深红色
+                logoColor: '#991B1B',
+                iconClass: 'fa-solid fa-truck-moving',
+                desc: '上汽跃进是上汽集团旗下商用车品牌，提供全系列轻卡、新能源物流车产品。授权门店可享受原厂技术支持与全网派单服务。',
+                capabilities: [
+                    { title: 'EPC查询', sub: '原厂配件目录精准锁定' },
+                    { title: '全渠道派单', sub: '主机厂客源直接导入' },
+                    { title: '质保索赔', sub: '三包索赔在线申报' },
+                    { title: '原厂件直采', sub: '4S店同源正品保障' },
+                    { title: '在线结算', sub: '服务费T+1自动到账' },
+                    { title: '技术支持', sub: '疑难杂症专家远程会诊' }
+                ]
+            },
+            'zhongan': {
+                name: '众安保险',
+                tag: '保险公司',
+                themeColor: '#047857', // 绿色
+                logoColor: '#047857',
+                iconClass: 'fa-solid fa-heart-pulse',
+                desc: '众安在线财产保险股份有限公司。授权门店可进行车险快速定损、直赔服务，享受保险公司系统直连的便捷结算通道。',
+                capabilities: [
+                    { title: '快速定损', sub: 'AI辅助视频定损' },
+                    { title: '直赔通道', sub: '免垫付快速理赔' },
+                    { title: '送修资源', sub: '出险车辆定向推修' }
+                ]
+            },
+            'inovance': {
+                name: '汇川技术',
+                tag: '核心零部件',
+                themeColor: '#1E40AF', // 蓝色
+                logoColor: '#1E40AF',
+                iconClass: 'fa-solid fa-microchip',
+                desc: '深圳市汇川技术股份有限公司。作为新能源汽车核心零部件供应商，授权小超修车进行电控系统、驱动电机的专业检测与维修服务。',
+                capabilities: [
+                    { title: '电控诊断', sub: '专用设备数据流读取' },
+                    { title: '部件更换', sub: '原厂电驱总成订购' },
+                    { title: '技术培训', sub: '高压电工专项认证' }
+                ]
+            },
+            'pinxin': {
+                name: '品信',
+                tag: '供应链服务',
+                themeColor: '#8B5CF6', // 紫色
+                logoColor: '#8B5CF6',
+                iconClass: 'fa-solid fa-boxes-stacked',
+                desc: '品信是专业的汽车后市场供应链服务提供商，为授权门店提供高品质配件供应、物流配送及技术支持服务。',
+                capabilities: [
+                    { title: '配件供应', sub: '全品类配件一站式采购' },
+                    { title: '物流配送', sub: '次日达高效配送网络' },
+                    { title: '技术支持', sub: '专业技师在线指导' },
+                    { title: '库存管理', sub: '智能库存预警系统' }
+                ]
+            }
+        };
+
+        // 从URL获取品牌参数
+        function getBrandFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('brand');
+        }
+
+        // 初始化页面
+        window.initPage = function(brandKey) {
+            // 如果没有传递品牌参数，从URL中获取
+            if (!brandKey) {
+                brandKey = getBrandFromUrl();
+            }
+            const data = window.brandData[brandKey];
+            
+            if (!data) {
+                // 如果没有品牌参数，显示错误信息
+                document.getElementById('detail-title').innerText = '品牌不存在';
+                document.getElementById('detail-desc').innerText = '请从金标联盟认证中心选择品牌查看详情';
+                return;
+            }
+
+            // 设置 Banner
+            const banner = document.getElementById('detail-banner-card');
+            banner.style.backgroundColor = data.themeColor;
+            banner.style.boxShadow = `0 10px 30px -10px ${data.themeColor}80`; // 动态阴影颜色
+
+            document.getElementById('detail-logo-box').innerHTML = `<i class="${data.iconClass}" style="color: ${data.logoColor}"></i>`;
+            document.getElementById('detail-title').innerText = data.name;
+            document.getElementById('detail-tag').innerText = data.tag;
+            document.getElementById('detail-desc').innerText = data.desc;
+
+            // 生成能力卡片
+            const grid = document.getElementById('detail-cap-grid');
+            grid.innerHTML = ''; // 清空
+            
+            data.capabilities.forEach(cap => {
+                const card = document.createElement('div');
+                card.className = 'cap-card-new';
+                
+                // 动态设置图标颜色和背景色，使其看起来是激活状态
+                // 使用品牌色的10%透明度作为背景，品牌色作为图标色
+                const iconStyle = `color: ${data.themeColor}; background-color: ${data.themeColor}15;`;
+
+                card.innerHTML = `
+                    <div class="cap-icon-bg" style="${iconStyle}">
+                        <i class="${data.iconClass}"></i>
+                    </div>
+                    <div class="cap-title-new">${cap.title}</div>
+                    <div class="cap-subtitle-new">${cap.sub}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 返回列表
+        function backToList() {
+            window.location.href = '../菜单结构.html';
+        }
+
+        // 页面加载完成后初始化
+        window.onload = initPage;
+
+    </script>
+</body>
+</html>
