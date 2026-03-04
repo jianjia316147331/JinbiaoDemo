@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoX - 门店智能中枢 Pro</title>
+    <title>工作台</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -19,17 +19,11 @@
             --text-sub: #6b7280;
             --border: #e5e7eb;
             
-            /* 侧边栏深色系 */
-            --sidebar-bg: #0b1120;
-            --sidebar-text: #94a3b8;
-            
-            /* 状态色 */
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
             --info: #3b82f6;
             
-            /* 高级阴影 */
             --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
             --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
             --shadow-glow: 0 0 15px rgba(255, 102, 0, 0.3);
@@ -39,92 +33,25 @@
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
         
-        body { background-color: var(--bg-body); display: flex; height: 100vh; overflow: hidden; color: var(--text-main); }
+        body { background-color: var(--bg-body); color: var(--text-main); }
 
-        /* 数字字体 */
         .num-font { font-family: 'JetBrains Mono', monospace; letter-spacing: -0.5px; }
 
-        /* 侧边栏 */
-        .sidebar {
-            width: 260px;
-            background: var(--sidebar-bg);
+        .dashboard-grid {
+            width: 100%;
             display: flex;
             flex-direction: column;
-            padding: 20px 12px;
-            flex-shrink: 0;
-            z-index: 50;
-        }
-
-        .logo-area {
-            padding: 10px 16px 30px;
-            display: flex;
-            align-items: center;
             gap: 12px;
-            color: white;
-        }
-        .logo-icon {
-            width: 36px; height: 36px;
-            background: linear-gradient(135deg, #ff6600, #ff9100);
-            border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 20px;
-            box-shadow: var(--shadow-glow);
-        }
-
-        .nav-item {
-            display: flex; align-items: center; gap: 12px;
-            padding: 12px 16px;
-            color: var(--sidebar-text);
-            text-decoration: none;
-            border-radius: 12px;
-            margin-bottom: 4px;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-        .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
-        .nav-item.active {
-            background: linear-gradient(90deg, rgba(255,102,0,0.15), transparent);
-            color: var(--primary);
-            border-left: 3px solid var(--primary);
-        }
-
-        /* 主区域 */
-        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
-
-        /* 顶部通栏 */
-        header {
-            height: 64px;
-            background: rgba(255,255,255,0.8);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 0 24px;
-        }
-
-        .weather-widget {
-            display: flex; align-items: center; gap: 12px;
-            font-size: 13px; color: var(--text-sub);
-            background: white; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
-        }
-
-        /* 仪表盘网格布局 (Bento Grid) */
-        .dashboard-grid {
-            padding: 24px;
-            overflow-y: auto;
-            height: 100%;
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            grid-template-rows: auto auto auto;
-            gap: 20px;
-            padding-bottom: 40px;
+            padding-bottom: 16px;
+            padding-top: 0;
+            padding-left: 0;
         }
 
         .card {
             background: var(--bg-card);
-            border-radius: var(--radius);
-            padding: 20px;
-            box-shadow: var(--shadow-sm);
+            border-radius: 15px;
+            padding: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
             border: 1px solid rgba(229, 231, 235, 0.5);
             transition: transform 0.2s, box-shadow 0.2s;
             display: flex; flex-direction: column;
@@ -136,7 +63,6 @@
         .card-title { font-size: 15px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
         .card-title i { color: var(--primary); opacity: 0.8; }
 
-        /* --- 模块 1: 顶部 KPI --- */
         .kpi-card { grid-column: span 3; height: 120px; }
         .kpi-value { font-size: 28px; font-weight: 800; color: var(--text-main); margin-top: 4px; }
         .kpi-sub { font-size: 12px; color: var(--text-sub); margin-top: 8px; display: flex; align-items: center; gap: 4px; }
@@ -145,7 +71,6 @@
         .trend-down { background: #fee2e2; color: #b91c1c; }
         .mini-chart { position: absolute; right: 20px; bottom: 20px; width: 80px; height: 40px; opacity: 0.5; }
 
-        /* --- 模块 2: 车间实况 --- */
         .workshop-map { grid-column: span 8; height: 280px; background: #1e293b; color: white; border: none; perspective: 1000px; }
         
         .workshop-container {
@@ -217,7 +142,6 @@
         .close-monitor-btn:hover { background: white; color: black; }
         @keyframes blink { 50% { opacity: 0; } }
 
-        /* --- 模块 3: 服务类型占比 --- */
         .service-type-card { grid-column: span 4; height: 280px; }
         .time-switcher {
             display: flex; background: #f3f4f6; border-radius: 8px; padding: 2px;
@@ -233,10 +157,8 @@
             text-align: center; pointer-events: none;
         }
 
-        /* --- 模块 4: 营收分析 --- */
         .chart-card { grid-column: span 6; height: 320px; }
 
-        /* --- 模块 5: 服务之星 --- */
         .star-card { grid-column: span 3; height: 320px; }
         .star-list { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-right: 4px; }
         .star-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
@@ -254,7 +176,6 @@
         .star-score-bar { height: 4px; background: #f1f5f9; border-radius: 2px; width: 100%; margin-top: 6px; overflow: hidden; }
         .star-score-fill { height: 100%; border-radius: 2px; }
 
-        /* --- 模块 6: 实时客流 --- */
         .queue-card { grid-column: span 3; height: 320px; }
         .queue-list { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
         .queue-item {
@@ -269,7 +190,6 @@
         .queue-info p { font-size: 11px; color: var(--text-sub); }
         .wait-time { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--warning); }
 
-        /* --- 模块 7: 综合任务台 (Table Updated) --- */
         .task-table-card { grid-column: span 12; min-height: 400px; }
         
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
@@ -293,14 +213,12 @@
         .btn-primary { background: var(--primary); color: white; border: none; box-shadow: 0 2px 8px rgba(255,102,0,0.3); }
         .btn-primary:hover { background: var(--primary-dark); }
 
-        /* 品牌Logo模拟 */
         .brand-logo-text {
             width: 24px; height: 24px; background: #f1f5f9; border-radius: 50%; 
             display: flex; align-items: center; justify-content: center; 
             font-size: 10px; font-weight: 800; color: var(--text-sub);
         }
 
-        /* 响应式 */
         @media (max-width: 1400px) {
             .kpi-card { grid-column: span 6; }
             .workshop-map { grid-column: span 12; }
@@ -313,57 +231,9 @@
 </head>
 <body>
 
-<nav class="sidebar">
-    <div class="logo-area">
-        <div class="logo-icon"><i class="ri-flashlight-fill"></i></div>
-        <div>
-            <div style="font-weight: 700; font-size: 16px;">AutoX</div>
-            <div style="font-size: 10px; opacity: 0.6;">智能维修 OS</div>
-        </div>
-    </div>
-    
-    <div style="font-size: 11px; color: #475569; margin: 10px 16px; font-weight: 700; text-transform: uppercase;">Command Center</div>
-    <a href="#" class="nav-item active"><i class="ri-dashboard-fill"></i> 全局看板</a>
-    <a href="#" class="nav-item"><i class="ri-list-check-2"></i> 任务工单</a>
-    <a href="#" class="nav-item"><i class="ri-steering-2-line"></i> 车间调度</a>
-    <a href="#" class="nav-item"><i class="ri-user-heart-line"></i> 客户管理</a>
-    
-    <div style="font-size: 11px; color: #475569; margin: 20px 16px 10px; font-weight: 700; text-transform: uppercase;">Analytics</div>
-    <a href="#" class="nav-item"><i class="ri-pie-chart-2-line"></i> 经营报表</a>
-    <a href="#" class="nav-item"><i class="ri-store-2-line"></i> 库存配件</a>
-    <a href="#" class="nav-item"><i class="ri-settings-4-line"></i> 系统设置</a>
-
-    <div style="margin-top: auto; background: linear-gradient(180deg, rgba(255,102,0,0.1), rgba(255,102,0,0.05)); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,102,0,0.2);">
-        <div style="color: var(--primary); font-size: 12px; font-weight: 600; margin-bottom: 4px;">升级至 Pro 版</div>
-        <div style="color: var(--sidebar-text); font-size: 11px;">解锁 AI 故障诊断功能</div>
-    </div>
-</nav>
-
-<main class="main-content">
-    <header>
-        <div class="weather-widget">
-            <i class="ri-sun-cloudy-line" style="color: var(--warning);"></i>
-            <span>多云 24°C</span>
-            <span style="width: 1px; height: 12px; background: #ddd; margin: 0 4px;"></span>
-            <span>湿度 45%</span>
-        </div>
-        
-        <div style="display: flex; align-items: center; gap: 20px;">
-            <div style="position: relative;">
-                <i class="ri-notification-4-line" style="font-size: 20px; color: var(--text-sub); cursor: pointer;"></i>
-                <span style="position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; border: 2px solid white;"></span>
-            </div>
-            <button class="btn-primary" style="padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px;">
-                <i class="ri-add-circle-line"></i> 快速接车
-            </button>
-            <img src="https://ui-avatars.com/api/?name=Boss&background=0b1120&color=fff" style="width: 36px; height: 36px; border-radius: 10px; border: 2px solid var(--border);">
-        </div>
-    </header>
-
-    <div class="dashboard-grid">
-        
-        <!-- Row 1: KPI Cards -->
-        <div class="card kpi-card">
+<div class="dashboard-grid">
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <div class="card kpi-card" style="flex: 1; min-width: 200px;">
             <div class="card-header" style="margin-bottom: 0;">
                 <span style="font-size: 13px; color: var(--text-sub);">今日营收 (元)</span>
                 <i class="ri-money-cny-circle-line" style="color: var(--primary);"></i>
@@ -375,7 +245,7 @@
             <div class="mini-chart"><canvas id="chart1"></canvas></div>
         </div>
 
-        <div class="card kpi-card">
+        <div class="card kpi-card" style="flex: 1; min-width: 200px;">
             <div class="card-header" style="margin-bottom: 0;">
                 <span style="font-size: 13px; color: var(--text-sub);">进厂台次</span>
                 <i class="ri-roadster-line" style="color: var(--info);"></i>
@@ -387,7 +257,7 @@
             <div class="mini-chart"><canvas id="chart2"></canvas></div>
         </div>
 
-        <div class="card kpi-card">
+        <div class="card kpi-card" style="flex: 1; min-width: 200px;">
             <div class="card-header" style="margin-bottom: 0;">
                 <span style="font-size: 13px; color: var(--text-sub);">待结算工单</span>
                 <i class="ri-file-list-3-line" style="color: var(--warning);"></i>
@@ -398,7 +268,7 @@
             </div>
         </div>
 
-        <div class="card kpi-card">
+        <div class="card kpi-card" style="flex: 1; min-width: 200px;">
             <div class="card-header" style="margin-bottom: 0;">
                 <span style="font-size: 13px; color: var(--text-sub);">客户满意度</span>
                 <i class="ri-emotion-happy-line" style="color: var(--success);"></i>
@@ -408,11 +278,11 @@
                 <span class="trend-badge trend-up">High</span> 行业前 5%
             </div>
         </div>
+    </div>
 
-        <!-- Row 2 Left: Workshop Digital Twin -->
-        <div class="card workshop-map">
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <div class="card workshop-map" style="flex: 2; min-width: 400px;">
             <div class="workshop-container" id="workshopContainer">
-                <!-- Front Side: Grid View -->
                 <div class="workshop-front">
                     <div class="card-header">
                         <div class="card-title" style="color: white;">
@@ -424,41 +294,37 @@
                     </div>
                     
                     <div class="workshop-layout">
-                        <!-- Bay 1: Busy -->
-                        <div class="bay-unit bay-active" onclick="toggleMonitor('工位 01 - 精洗区')">
+                        <div class="bay-unit bay-active" onclick="toggleMonitor('工位 01 - 举升机')">
                             <span class="bay-header">工位 01</span>
-                            <span class="bay-status-light" style="color: var(--primary); box-shadow: 0 0 10px var(--primary);"></span>
+                            <span class="bay-status-light" style="color: var(--primary);"></span>
                             <div class="car-visual"></div>
                             <div class="bay-info">
                                 <div class="plate-no">京A·88666</div>
-                                <div class="service-type">精洗</div>
+                                <div class="service-type">全车精洗</div>
                             </div>
                         </div>
-                        
-                        <!-- Bay 2: Busy -->
-                        <div class="bay-unit bay-active" onclick="toggleMonitor('工位 02 - 快修区')">
+
+                        <div class="bay-unit bay-active" onclick="toggleMonitor('工位 02 - 举升机')">
                             <span class="bay-header">工位 02</span>
                             <span class="bay-status-light" style="color: var(--primary);"></span>
                             <div class="car-visual"></div>
                             <div class="bay-info">
                                 <div class="plate-no">苏E·X9999</div>
-                                <div class="service-type">刹车片</div>
+                                <div class="service-type">更换刹车片</div>
                             </div>
                         </div>
 
-                        <!-- Bay 3: Free -->
-                        <div class="bay-unit" onclick="toggleMonitor('工位 03 - 机修区')">
+                        <div class="bay-unit" onclick="toggleMonitor('工位 03 - 四轮定位')">
                             <span class="bay-header">工位 03</span>
                             <span class="bay-status-light" style="color: var(--success);"></span>
-                            <div style="height: 80px; display: flex; align-items: center; justify-content: center; opacity: 0.3;">
-                                <i class="ri-add-line" style="font-size: 24px;"></i>
+                            <div style="height: 80px; display: flex; align-items: center; justify-content: center; opacity: 0.5;">
+                                <i class="ri-car-line" style="font-size: 20px;"></i>
                             </div>
                             <div class="bay-info">
                                 <div class="plate-no" style="color: #64748b;">空闲</div>
                             </div>
                         </div>
 
-                        <!-- Bay 4: Busy -->
                         <div class="bay-unit bay-active" onclick="toggleMonitor('工位 04 - 举升机')">
                             <span class="bay-header">工位 04</span>
                             <span class="bay-status-light" style="color: var(--primary);"></span>
@@ -469,7 +335,6 @@
                             </div>
                         </div>
 
-                        <!-- Bay 5: Locked -->
                         <div class="bay-unit" style="background: repeating-linear-gradient(45deg, rgba(255,255,255,0.03), rgba(255,255,255,0.03) 10px, rgba(255,255,255,0.05) 10px, rgba(255,255,255,0.05) 20px);">
                             <span class="bay-header">工位 05</span>
                             <span class="bay-status-light" style="color: var(--text-sub);"></span>
@@ -483,7 +348,6 @@
                     </div>
                 </div>
 
-                <!-- Back Side: Monitor View -->
                 <div class="workshop-back">
                     <div class="cctv-overlay">
                         <div class="cctv-header">
@@ -499,8 +363,7 @@
             </div>
         </div>
 
-        <!-- Row 2 Right: Service Type -->
-        <div class="card service-type-card">
+        <div class="card service-type-card" style="flex: 1; min-width: 300px;">
             <div class="card-header">
                 <div class="card-title"><i class="ri-pie-chart-line"></i> 服务类型占比</div>
                 <div class="time-switcher">
@@ -522,9 +385,10 @@
                 <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 8px; height: 8px; background: #10b981; border-radius: 2px;"></span> 美容</span>
             </div>
         </div>
+    </div>
 
-        <!-- Row 3 Left: Revenue Chart -->
-        <div class="card chart-card">
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <div class="card chart-card" style="flex: 2; min-width: 400px;">
             <div class="card-header">
                 <div class="card-title"><i class="ri-line-chart-line"></i> 营收与毛利趋势</div>
                 <div style="display: flex; gap: 8px;">
@@ -537,14 +401,12 @@
             </div>
         </div>
 
-        <!-- Row 3 Middle: Service Stars -->
-        <div class="card star-card">
+        <div class="card star-card" style="flex: 1; min-width: 300px;">
             <div class="card-header">
                 <div class="card-title"><i class="ri-medal-line"></i> 服务之星 (Top)</div>
                 <i class="ri-more-2-fill" style="color: var(--text-sub); cursor: pointer;"></i>
             </div>
             <div class="star-list">
-                <!-- Top 1 -->
                 <div class="star-item">
                     <div class="rank-badge rank-1">1</div>
                     <img src="https://ui-avatars.com/api/?name=Wang&background=ff6600&color=fff" style="width: 32px; height: 32px; border-radius: 50%;">
@@ -556,7 +418,6 @@
                         <div class="star-score-bar"><div class="star-score-fill" style="width: 95%; background: #FFD700;"></div></div>
                     </div>
                 </div>
-                <!-- Top 2 -->
                 <div class="star-item">
                     <div class="rank-badge rank-2">2</div>
                     <img src="https://ui-avatars.com/api/?name=Li&background=10b981&color=fff" style="width: 32px; height: 32px; border-radius: 50%;">
@@ -568,7 +429,6 @@
                         <div class="star-score-bar"><div class="star-score-fill" style="width: 85%; background: #BDBDBD;"></div></div>
                     </div>
                 </div>
-                <!-- Top 3 -->
                 <div class="star-item">
                     <div class="rank-badge rank-3">3</div>
                     <img src="https://ui-avatars.com/api/?name=Chen&background=3b82f6&color=fff" style="width: 32px; height: 32px; border-radius: 50%;">
@@ -580,7 +440,6 @@
                         <div class="star-score-bar"><div class="star-score-fill" style="width: 70%; background: #CD7F32;"></div></div>
                     </div>
                 </div>
-                <!-- No 4 -->
                 <div class="star-item">
                     <div class="rank-badge rank-n">4</div>
                     <div class="avatar-circle" style="width: 32px; height: 32px;">赵</div>
@@ -595,8 +454,7 @@
             </div>
         </div>
 
-        <!-- Row 3 Right: Queue -->
-        <div class="card queue-card">
+        <div class="card queue-card" style="flex: 1; min-width: 300px;">
             <div class="card-header">
                 <div class="card-title"><i class="ri-user-follow-line"></i> 实时接待</div>
                 <span style="font-size: 12px; background: #f3f4f6; padding: 2px 8px; border-radius: 10px;">3人排队</span>
@@ -628,233 +486,269 @@
                 </div>
             </div>
         </div>
-
-        <!-- Row 4: Task Table (UPDATED: Added Brand/Model Field) -->
-        <div class="card task-table-card">
-            <div class="card-header">
-                <div class="card-title"><i class="ri-table-line"></i> 综合工单中心</div>
-                <div style="display: flex; gap: 12px;">
-                    <input type="text" placeholder="搜索车牌号..." style="padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;">
-                    <button class="action-btn"><i class="ri-filter-3-line"></i> 筛选</button>
-                </div>
-            </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 12%;">工单号</th>
-                        <th style="width: 12%;">车牌号</th>
-                        <th style="width: 18%;">品牌车型</th> <!-- 新增字段 -->
-                        <th>服务项目</th>
-                        <th>当前进度</th>
-                        <th>主修技师</th>
-                        <th>状态</th>
-                        <th>操作</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="num-font" style="color: var(--text-sub);">#WO-2023102401</td>
-                        <td>
-                            <div style="font-weight: 700; font-size: 15px;">京A·88666</div>
-                        </td>
-                        <td>
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div class="brand-logo-text">A</div>
-                                <div>
-                                    <div style="font-weight: 600; font-size: 13px;">奥迪 A6L</div>
-                                    <div style="font-size: 10px; color: var(--text-sub); background: #f1f5f9; padding: 1px 4px; border-radius: 4px; display: inline-block;">45TFSI</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>全车精洗 + 内饰深度清洁</td>
-                        <td>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="flex: 1; height: 4px; background: #f1f5f9; width: 60px; border-radius: 2px;">
-                                    <div style="width: 40%; height: 100%; background: var(--primary);"></div>
-                                </div>
-                                <span style="font-size: 11px;">40%</span>
-                            </div>
-                        </td>
-                        <td>王师傅</td>
-                        <td><span class="status-pill pill-orange">施工中</span></td>
-                        <td>
-                            <button class="action-btn" style="color: var(--primary); border-color: var(--primary);">完工</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="num-font" style="color: var(--text-sub);">#WO-2023102402</td>
-                        <td>
-                            <div style="font-weight: 700; font-size: 15px;">苏E·X9999</div>
-                        </td>
-                        <td>
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div class="brand-logo-text">B</div>
-                                <div>
-                                    <div style="font-weight: 600; font-size: 13px;">宝马 530Li</div>
-                                    <div style="font-size: 10px; color: var(--text-sub); background: #f1f5f9; padding: 1px 4px; border-radius: 4px; display: inline-block;">M运动套装</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>更换前刹车片 (Brembo)</td>
-                        <td>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="flex: 1; height: 4px; background: #f1f5f9; width: 60px; border-radius: 2px;">
-                                    <div style="width: 80%; height: 100%; background: var(--primary);"></div>
-                                </div>
-                                <span style="font-size: 11px;">80%</span>
-                            </div>
-                        </td>
-                        <td>陈师傅</td>
-                        <td><span class="status-pill pill-orange">施工中</span></td>
-                        <td>
-                            <button class="action-btn" style="color: var(--primary); border-color: var(--primary);">完工</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="num-font" style="color: var(--text-sub);">#WO-2023102403</td>
-                        <td>
-                            <div style="font-weight: 700; font-size: 15px;">沪C·12345</div>
-                        </td>
-                        <td>
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div class="brand-logo-text">V</div>
-                                <div>
-                                    <div style="font-weight: 600; font-size: 13px;">大众 迈腾</div>
-                                    <div style="font-size: 10px; color: var(--text-sub); background: #f1f5f9; padding: 1px 4px; border-radius: 4px; display: inline-block;">330 TSI</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>常规小保养</td>
-                        <td>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="flex: 1; height: 4px; background: #f1f5f9; width: 60px; border-radius: 2px;">
-                                    <div style="width: 0%; height: 100%; background: var(--primary);"></div>
-                                </div>
-                                <span style="font-size: 11px;">0%</span>
-                            </div>
-                        </td>
-                        <td>-</td>
-                        <td><span class="status-pill pill-blue">待派工</span></td>
-                        <td>
-                            <button class="btn-primary" style="padding: 4px 12px; border-radius: 4px; font-size: 12px;">派工</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
     </div>
-</main>
+
+    <div class="card task-table-card">
+        <div class="card-header">
+            <div class="card-title"><i class="ri-table-line"></i> 综合工单中心</div>
+            <div style="display: flex; gap: 12px;">
+                <input type="text" placeholder="搜索车牌号..." style="padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;">
+                <button class="action-btn"><i class="ri-filter-3-line"></i> 筛选</button>
+            </div>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 12%;">工单号</th>
+                    <th style="width: 12%;">车牌号</th>
+                    <th style="width: 18%;">品牌车型</th>
+                    <th>服务项目</th>
+                    <th>当前进度</th>
+                    <th>主修技师</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="num-font" style="color: var(--text-sub);">#WO-2023102401</td>
+                    <td>
+                        <div style="font-weight: 700; font-size: 15px;">京A·88666</div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="brand-logo-text">A</div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 13px;">奥迪 A6L</div>
+                                <div style="font-size: 10px; color: var(--text-sub); background: #f1f5f9; padding: 1px 4px; border-radius: 4px; display: inline-block;">45TFSI</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>全车精洗 + 内饰深度清洁</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="flex: 1; height: 4px; background: #f1f5f9; width: 60px; border-radius: 2px;">
+                                <div style="width: 40%; height: 100%; background: var(--primary);"></div>
+                            </div>
+                            <span style="font-size: 11px;">40%</span>
+                        </div>
+                    </td>
+                    <td>王师傅</td>
+                    <td><span class="status-pill pill-orange">施工中</span></td>
+                    <td>
+                        <button class="action-btn" style="color: var(--primary); border-color: var(--primary);">完工</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="num-font" style="color: var(--text-sub);">#WO-2023102402</td>
+                    <td>
+                        <div style="font-weight: 700; font-size: 15px;">苏E·X9999</div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="brand-logo-text">B</div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 13px;">宝马 530Li</div>
+                                <div style="font-size: 10px; color: var(--text-sub); background: #f1f5f9; padding: 1px 4px; border-radius: 4px; display: inline-block;">M运动套装</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>更换前刹车片 (Brembo)</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="flex: 1; height: 4px; background: #f1f5f9; width: 60px; border-radius: 2px;">
+                                <div style="width: 80%; height: 100%; background: var(--primary);"></div>
+                            </div>
+                            <span style="font-size: 11px;">80%</span>
+                        </div>
+                    </td>
+                    <td>陈师傅</td>
+                    <td><span class="status-pill pill-orange">施工中</span></td>
+                    <td>
+                        <button class="action-btn" style="color: var(--primary); border-color: var(--primary);">完工</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="num-font" style="color: var(--text-sub);">#WO-2023102403</td>
+                    <td>
+                        <div style="font-weight: 700; font-size: 15px;">沪C·12345</div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="brand-logo-text">V</div>
+                            <div>
+                                <div style="font-weight: 600; font-size: 13px;">大众 迈腾</div>
+                                <div style="font-size: 10px; color: var(--text-sub); background: #f1f5f9; padding: 1px 4px; border-radius: 4px; display: inline-block;">330 TSI</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>常规小保养</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="flex: 1; height: 4px; background: #f1f5f9; width: 60px; border-radius: 2px;">
+                                <div style="width: 0%; height: 100%; background: var(--primary);"></div>
+                            </div>
+                            <span style="font-size: 11px;">0%</span>
+                        </div>
+                    </td>
+                    <td>-</td>
+                    <td><span class="status-pill pill-blue">待派工</span></td>
+                    <td>
+                        <button class="btn-primary" style="padding: 4px 12px; border-radius: 4px; font-size: 12px;">派工</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
 
 <script>
-    // 通用配置
+(function initDashboard() {
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js is not loaded');
+        return;
+    }
+    
+    console.log('Chart.js is loaded, initializing charts...');
+    
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.color = '#94a3b8';
 
-    // 1. KPI 迷你图表
-    const miniOptions = {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { enabled: false } },
-        scales: { x: { display: false }, y: { display: false } },
-        elements: { point: { radius: 0 }, line: { borderWidth: 2 } }
-    };
-    
-    new Chart(document.getElementById('chart1'), {
-        type: 'line',
-        data: { labels: [1,2,3,4,5], datasets: [{ data: [10, 15, 12, 18, 20], borderColor: '#ff6600', tension: 0.4 }] },
-        options: miniOptions
-    });
-    
-    new Chart(document.getElementById('chart2'), {
-        type: 'bar',
-        data: { labels: [1,2,3,4,5], datasets: [{ data: [5, 8, 4, 9, 12], backgroundColor: '#3b82f6', borderRadius: 2 }] },
-        options: miniOptions
-    });
-
-    // 2. 服务类型占比 (Doughnut Chart)
-    const ctxService = document.getElementById('serviceTypeChart').getContext('2d');
-    let serviceChart = new Chart(ctxService, {
-        type: 'doughnut',
-        data: {
-            labels: ['维修', '保养', '美容', '其他'],
-            datasets: [{
-                data: [5, 8, 4, 1],
-                backgroundColor: ['#ff6600', '#3b82f6', '#10b981', '#cbd5e1'],
-                borderWidth: 0,
-                hoverOffset: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '75%',
-            plugins: { legend: { display: false } }
-        }
-    });
-
-    // 切换时间范围逻辑
-    const serviceData = {
-        day: { data: [5, 8, 4, 1], total: 18 },
-        week: { data: [35, 42, 28, 10], total: 115 },
-        month: { data: [120, 150, 90, 40], total: 400 }
-    };
-
-    function switchTime(btn, type) {
-        document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        serviceChart.data.datasets[0].data = serviceData[type].data;
-        serviceChart.update();
-        document.getElementById('totalOrders').innerText = serviceData[type].total;
-    }
-
-    // 3. 监控切换逻辑
-    function toggleMonitor(camName) {
-        const container = document.getElementById('workshopContainer');
-        const nameLabel = document.getElementById('camName');
-        if (camName) {
-            nameLabel.innerText = camName.replace('工位 ', 'CAM-');
-            container.classList.add('flipped');
-        } else {
-            container.classList.remove('flipped');
-        }
-    }
-
-    // 4. 主营收图表
-    const ctxMain = document.getElementById('mainChart').getContext('2d');
-    const gradient = ctxMain.createLinearGradient(0, 0, 0, 300);
-    gradient.addColorStop(0, 'rgba(255, 102, 0, 0.1)');
-    gradient.addColorStop(1, 'rgba(255, 102, 0, 0)');
-
-    new Chart(ctxMain, {
-        type: 'line',
-        data: {
-            labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
-            datasets: [{
-                label: '营收',
-                data: [12000, 19000, 15000, 22000, 24850, 32000, 30000],
-                borderColor: '#ff6600',
-                backgroundColor: gradient,
-                borderWidth: 3,
-                fill: true,
-                tension: 0.4,
-                pointRadius: 4,
-                pointBackgroundColor: '#fff',
-                pointBorderColor: '#ff6600',
-                pointBorderWidth: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { intersect: false, mode: 'index' },
-            plugins: { legend: { display: false } },
-            scales: {
-                y: { grid: { borderDash: [4, 4], color: '#f1f5f9' }, beginAtZero: true },
-                x: { grid: { display: false } }
+        const miniOptions = {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            scales: { x: { display: false }, y: { display: false } },
+            elements: { point: { radius: 0 }, line: { borderWidth: 2 } }
+        };
+        
+        try {
+            const chart1Element = document.getElementById('chart1');
+            if (chart1Element) {
+                new Chart(chart1Element, {
+                    type: 'line',
+                    data: { labels: [1,2,3,4,5], datasets: [{ data: [10, 15, 12, 18, 20], borderColor: '#ff6600', tension: 0.4 }] },
+                    options: miniOptions
+                });
+                console.log('Chart 1 initialized');
             }
+        } catch (e) {
+            console.error('Error initializing chart 1:', e);
         }
-    });
-</script>
+        
+        try {
+            const chart2Element = document.getElementById('chart2');
+            if (chart2Element) {
+                new Chart(chart2Element, {
+                    type: 'bar',
+                    data: { labels: [1,2,3,4,5], datasets: [{ data: [5, 8, 4, 9, 12], backgroundColor: '#3b82f6', borderRadius: 2 }] },
+                    options: miniOptions
+                });
+                console.log('Chart 2 initialized');
+            }
+        } catch (e) {
+            console.error('Error initializing chart 2:', e);
+        }
 
+        const ctxService = document.getElementById('serviceTypeChart');
+        if (ctxService) {
+            try {
+                let serviceChart = new Chart(ctxService.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['维修', '保养', '美容', '其他'],
+                        datasets: [{
+                            data: [5, 8, 4, 1],
+                            backgroundColor: ['#ff6600', '#3b82f6', '#10b981', '#cbd5e1'],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '75%',
+                        plugins: { legend: { display: false } }
+                    }
+                });
+                console.log('Service type chart initialized');
+
+                const serviceData = {
+                    day: { data: [5, 8, 4, 1], total: 18 },
+                    week: { data: [35, 42, 28, 10], total: 115 },
+                    month: { data: [120, 150, 90, 40], total: 400 }
+                };
+
+                window.switchTime = function(btn, type) {
+                    document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    serviceChart.data.datasets[0].data = serviceData[type].data;
+                    serviceChart.update();
+                    document.getElementById('totalOrders').innerText = serviceData[type].total;
+                };
+            } catch (e) {
+                console.error('Error initializing service type chart:', e);
+            }
+        } else {
+            console.error('serviceTypeChart element not found');
+        }
+
+        window.toggleMonitor = function(camName) {
+            const container = document.getElementById('workshopContainer');
+            const nameLabel = document.getElementById('camName');
+            if (camName) {
+                nameLabel.innerText = camName.replace('工位 ', 'CAM-');
+                container.classList.add('flipped');
+            } else {
+                container.classList.remove('flipped');
+            }
+        };
+
+        const ctxMain = document.getElementById('mainChart');
+        if (ctxMain) {
+            try {
+                const gradient = ctxMain.getContext('2d').createLinearGradient(0, 0, 0, 300);
+                gradient.addColorStop(0, 'rgba(255, 102, 0, 0.1)');
+                gradient.addColorStop(1, 'rgba(255, 102, 0, 0)');
+
+                new Chart(ctxMain.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                        datasets: [{
+                            label: '营收',
+                            data: [12000, 19000, 15000, 22000, 24850, 32000, 30000],
+                            borderColor: '#ff6600',
+                            backgroundColor: gradient,
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#ff6600',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { intersect: false, mode: 'index' },
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { grid: { borderDash: [4, 4], color: '#f1f5f9' }, beginAtZero: true },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+                console.log('Main chart initialized');
+            } catch (e) {
+                console.error('Error initializing main chart:', e);
+            }
+        } else {
+            console.error('mainChart element not found');
+        }
+})();
+
+</script>
 </body>
 </html>
