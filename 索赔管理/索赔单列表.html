@@ -183,10 +183,14 @@
                     <div class="text-gray-500 text-xs">
                         共查询到 <span class="text-brand font-bold">12</span> 条索赔记录，待结算金额 <span class="text-gray-900 font-bold">¥45,200.00</span>
                     </div>
-                    <div class="flex gap-2">
+                    <div class="flex gap-2 flex-wrap">
                         <button class="border border-gray-300 text-gray-600 hover:text-brand hover:border-brand px-3 py-1.5 rounded bg-white transition-colors flex items-center" style="font-size: 13px;">
                             <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                             导出列表
+                        </button>
+                        <button class="bg-brand text-white hover:bg-brand-hover px-3 py-1.5 rounded transition-colors flex items-center" style="font-size: 13px;" onclick="printOldPartsLabels()">
+                            <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            打印旧件标签
                         </button>
                         <button class="bg-brand text-white hover:bg-brand-hover px-3 py-1.5 rounded transition-colors flex items-center" style="font-size: 13px;" onclick="createReturnOrder()">
                             <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
@@ -561,6 +565,19 @@
             
             selectAllCheckbox.checked = allSelected;
             selectAllCheckbox.disabled = false;
+        }
+
+        function printOldPartsLabels() {
+            if (selectedClaims.size === 0) {
+                alert('请先选择需要打印标签的索赔单');
+                return;
+            }
+            
+            const selectedClaimNos = Array.from(selectedClaims).map(index => claims[index].claimNo);
+            
+            // 这里可以调用打印功能
+            // 实际项目中可能需要打开新窗口或调用打印API
+            alert(`将打印以下索赔单的旧件标签：\n${selectedClaimNos.join('\n')}\n\n打印功能将在实际项目中实现`);
         }
 
         function createReturnOrder() {

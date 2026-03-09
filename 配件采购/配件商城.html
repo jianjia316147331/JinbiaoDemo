@@ -192,7 +192,7 @@
     <header class="header">
         <!-- 左侧：返回按钮 -->
         <div class="flex items-center gap-6">
-            <button onclick="window.location.href='../菜单结构.html'" class="group relative flex items-center gap-2.5 px-4 py-2 overflow-hidden rounded-full bg-white border border-gray-200 text-gray-600 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-300 hover:border-primary/40 hover:shadow-[0_4px_12px_rgba(255,102,0,0.15)] hover:text-primary">
+            <button onclick="window.location.href='../菜单.html'" class="group relative flex items-center gap-2.5 px-4 py-2 overflow-hidden rounded-full bg-white border border-gray-200 text-gray-600 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-300 hover:border-primary/40 hover:shadow-[0_4px_12px_rgba(255,102,0,0.15)] hover:text-primary">
                 <div class="absolute inset-0 w-0 bg-gradient-to-r from-primary/5 to-transparent transition-all duration-300 ease-out group-hover:w-full"></div>
                 <div class="flex items-center justify-center w-6 h-6 rounded-full bg-gray-50 border border-gray-100 group-hover:bg-white group-hover:border-primary/20 transition-all z-10">
                     <i class="ri-arrow-left-line text-sm group-hover:-translate-x-0.5 transition-transform"></i>
@@ -217,8 +217,14 @@
         <!-- 右侧：购物车 + 头像 -->
         <div class="flex items-center gap-6">
             <div class="flex items-center gap-4">
+                
+                <!-- 新增：EPC 入口按钮 -->
+                <button onclick="window.location.href='../菜单.html?menu=EPC'" class="flex items-center gap-1.5 px-4 py-2 rounded-lg text-[13px] font-semibold transition-all duration-300 border border-primary text-primary bg-white hover:bg-primary hover:text-white hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(255,102,0,0.3)]">
+                    <i class="ri-book-read-line text-sm"></i> <span class="tracking-wide">EPC系统</span>
+                </button>
+
                 <div style="position: relative;" class="group">
-                    <button class="btn-primary transition-all duration-300 group-hover:shadow-[0_4px_12px_rgba(255,102,0,0.4)] group-hover:-translate-y-0.5">
+                    <button class="btn-primary transition-all duration-300 group-hover:shadow-[0_4px_12px_rgba(255,102,0,0.4)] group-hover:-translate-y-0.5" onclick="window.location.href='购物车.html'">
                         <i class="ri-shopping-cart-2-line"></i> <span class="tracking-wide">购物车</span>
                     </button>
                     <span id="cart-count" style="position: absolute; top: -6px; right: -6px; background: #ef4444; color: white; font-size: 11px; font-weight: 800; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 4px rgba(239,68,68,0.3);">0</span>
@@ -768,6 +774,39 @@
             console.log('[配件商城] initPartsMall 开始');
             
             try {
+                // 检查URL参数，如果有brand参数，自动选中对应品牌
+                const urlParams = new URLSearchParams(window.location.search);
+                const brandParam = urlParams.get('brand');
+                
+                if (brandParam) {
+                    console.log('[配件商城] 检测到品牌参数:', brandParam);
+                    // 根据品牌参数找到对应的品牌项并点击
+                    const brandMap = {
+                        'saic': { key: 'saic', isAuth: true, name: '上汽跃进', isOriginal: true },
+                        'sx': { key: 'sx', isAuth: false, name: '陕汽商用车', isOriginal: true },
+                        'ruichi': { key: 'ruichi', isAuth: false, name: '瑞驰新能源', isOriginal: true },
+                        'geely': { key: 'geely', isAuth: false, name: '吉利商用车', isOriginal: true },
+                        'bihu': { key: 'bihu', isAuth: false, name: '贵州壁虎', isOriginal: true }
+                    };
+                    
+                    const brandInfo = brandMap[brandParam];
+                    if (brandInfo) {
+                        // 找到对应的品牌项
+                        const subItems = document.querySelectorAll('.sub-item');
+                        subItems.forEach(item => {
+                            const onclickAttr = item.getAttribute('onclick');
+                            if (onclickAttr && onclickAttr.includes(`'${brandInfo.key}'`)) {
+                                console.log('[配件商城] 找到品牌项:', brandInfo.name);
+                                // 模拟点击事件
+                                const event = new Event('click');
+                                item.dispatchEvent(event);
+                                // 直接调用selectCategory函数
+                                selectCategory(event, item, brandInfo.key, brandInfo.isAuth, brandInfo.name, brandInfo.isOriginal);
+                            }
+                        });
+                    }
+                }
+                
                 renderSubCategories('brand-parts-list', 'brand');
                 renderSubCategories('refined-parts-list', 'refined');
                 renderPartsGrid(true);

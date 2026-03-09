@@ -222,10 +222,12 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.03);
             border: 1px solid #F3F4F6;
             transition: all 0.2s;
+            cursor: pointer;
         }
         .cap-card-new:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-color: var(--primary-color);
         }
 
         /* 调整1：能力图标背景，默认使用品牌色，不再是灰色 */
@@ -372,6 +374,41 @@
             return urlParams.get('brand');
         }
 
+        // 品牌介绍页到EPC系统的品牌映射关系
+        const brandToEpcMap = {
+            'saic': 'yuejin',      // 上汽跃进
+            'zhongan': null,        // 众安保险（EPC系统中无对应）
+            'inovance': null,      // 汇川技术（EPC系统中无对应）
+            'pinxin': null         // 品信（EPC系统中无对应）
+        };
+
+        // 处理能力卡片点击事件
+        function handleCapabilityClick(capabilityTitle, brandKey) {
+            switch(capabilityTitle) {
+                case 'EPC查询':
+                    // 获取EPC系统对应的品牌键值
+                    const epcBrandKey = brandToEpcMap[brandKey];
+                    if (epcBrandKey) {
+                        // 跳转到EPC查询页并传递品牌参数
+                        window.location.href = `../基础档案/EPC查询.html?brand=${epcBrandKey}`;
+                    } else {
+                        // 如果EPC系统中无对应品牌，跳转到EPC品牌选择页
+                        window.location.href = `../基础档案/EPC品牌选择.html`;
+                    }
+                    break;
+                case '质保索赔':
+                    // 通过菜单跳转至索赔列表
+                    window.location.href = `../菜单.html?menu=claim`;
+                    break;
+                case '原厂件直采':
+                    // 跳转到配件商城并默认选中该品牌
+                    window.location.href = `../配件采购/配件商城.html?brand=${brandKey}`;
+                    break;
+                default:
+                    console.log('未配置跳转:', capabilityTitle);
+            }
+        }
+
         // 初始化页面
         window.initPage = function(brandKey) {
             // 如果没有传递品牌参数，从URL中获取
@@ -416,13 +453,17 @@
                     <div class="cap-title-new">${cap.title}</div>
                     <div class="cap-subtitle-new">${cap.sub}</div>
                 `;
+                
+                // 添加点击事件
+                card.onclick = () => handleCapabilityClick(cap.title, brandKey);
+                
                 grid.appendChild(card);
             });
         }
 
         // 返回列表
         function backToList() {
-            window.location.href = '../菜单结构.html';
+            window.location.href = '../菜单.html';
         }
 
         // 页面加载完成后初始化

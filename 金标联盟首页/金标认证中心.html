@@ -384,9 +384,8 @@
 
         // 打开详情页 - 暴露到全局作用域
         window.openDetail = function(brandKey) {
-            // 重定向到菜单结构页面，并传递品牌参数
-            window.location.href = '../菜单结构.html?brand=' + brandKey;
-        }
+                window.location.href = '../菜单.html?brand=' + brandKey;
+            }
 
         // 事件委托处理品牌卡片点击
         document.addEventListener('DOMContentLoaded', function() {

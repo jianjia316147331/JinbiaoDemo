@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工单详情 - 智能售后系统</title>
+    <!-- 引入图标库 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6600;
+            --primary-light: #fff0e6;
+            --success: #52c41a;
+            --info: #1677ff;
+            --info-light: #e6f4ff;
+            --info-border: #91caff;
+            --text-main: #1d2129;
+            --text-regular: #4e5969;
+            --text-sub: #86909c;
+            --border: #e5e6eb;
+            --bg-body: #f2f3f5;
+            --card-bg: #ffffff;
+            --radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        /* --- 1. 顶部操作头 (Banner样式) --- */
+        .page-header {
+            height: 80px;
+            background: linear-gradient(90deg, #ffffff 30%, #fff5eb 100%);
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+        }
+
+        .logo-area { display: flex; align-items: center; }
+        .logo-box {
+            width: 44px; height: 44px; background: var(--primary); color: #fff;
+            border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 16px; margin-right: 14px;
+            box-shadow: 0 2px 8px rgba(255, 102, 0, 0.25);
+        }
+        .brand-text { font-size: 20px; font-weight: 700; color: #1f2d3d; letter-spacing: 0.5px; font-family: "Arial", sans-serif; }
+
+        .order-info-box { text-align: right; }
+        .order-no { font-size: 13px; color: var(--text-sub); margin-bottom: 2px; font-family: Consolas, monospace; }
+        .order-status-badge {
+            display: inline-block; padding: 2px 10px; background: var(--info-light); color: var(--info);
+            border: 1px solid var(--info-border); border-radius: 12px; font-size: 12px; font-weight: 600;
+        }
+
+        /* --- 主容器 --- */
+        .main-container {
+            max-width: 1200px;
+            margin: 24px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- 卡片通用样式 --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 16px;
+            background-color: var(--primary);
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        /* --- 2. 顶部进度条 (6节点) --- */
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            padding: 10px 0;
+        }
+
+        /* 连线 */
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            left: 50px;
+            right: 50px;
+            height: 2px;
+            background: var(--border);
+            z-index: 1;
+        }
+
+        .step {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100px;
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--text-sub);
+            transition: all 0.3s;
+        }
+
+        .step-text {
+            font-size: 14px;
+            color: var(--text-sub);
+            font-weight: 500;
+        }
+
+        .step.completed .step-icon {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .step.completed .step-text {
+            color: var(--text-main);
+        }
+
+        .step.active .step-icon {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+
+        .step.active .step-text {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* --- 信息展示 Grid --- */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .info-item.full-width {
+            grid-column: span 4;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: var(--text-main);
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .info-value.mono {
+            font-family: Consolas, monospace;
+        }
+
+        .info-value.highlight {
+            color: var(--primary);
+        }
+
+        /* 静态进度条 (电量/油量) */
+        .static-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+        .static-progress-inner {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        /* --- 照片展示区 --- */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .photo-card {
+            background: #f7f8fa;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .photo-img {
+            width: 100%;
+            height: 120px;
+            background-color: #e5e6eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c9cdd4;
+            font-size: 24px;
+            background-image: linear-gradient(45deg, #f2f3f5 25%, transparent 25%, transparent 75%, #f2f3f5 75%, #f2f3f5), linear-gradient(45deg, #f2f3f5 25%, transparent 25%, transparent 75%, #f2f3f5 75%, #f2f3f5);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        .photo-desc {
+            padding: 8px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-regular);
+        }
+
+        /* --- 表格及微标签样式 --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background: #f7f8fa;
+            padding: 12px 16px;
+            text-align: left;
+            color: var(--text-sub);
+            font-weight: 500;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+            background: #f2f3f5;
+            color: var(--text-regular);
+        }
+        .badge.blue {
+            background: var(--info-light);
+            color: var(--info);
+        }
+        
+        /* 费用汇总 */
+        .summary-box {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 24px;
+            padding-top: 16px;
+            /* 去除顶部横线 */
+        }
+
+        .summary-content {
+            width: 300px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-regular);
+        }
+
+        .summary-row.total {
+            color: var(--text-main);
+            font-weight: bold;
+            font-size: 16px;
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+
+        .money {
+            font-family: Consolas, monospace;
+        }
+        .money.primary {
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        /* --- 底部固定返回按钮 --- */
+        .footer-back-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            padding: 0 24px;
+            
+            background-color: #fff;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+            font-size: 13px;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        
+        .btn-back:hover {
+            background-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 102, 0, 0.2);
+        }
+        
+        .btn-back i { margin-right: 6px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Banner -->
+    <header class="page-header">
+        <div class="flex items-center">
+            <div class="logo-area">
+                <div class="logo-box">跃进</div>
+                <div class="brand-text">上汽跃进 | SAIC YUEJIN</div>
+            </div>
+        </div>
+        <div class="order-info-box">
+            <div class="order-no">工单号：WO-20260306-0089</div>
+            <span class="order-status-badge">工单类型：质保索赔</span>
+        </div>
+    </header>
+
+    <main class="main-container">
+        
+        <!-- 2. 进度状态 (6节点) -->
+        <div class="card">
+            <div class="progress-steps">
+                <div class="step completed">
+                    <div class="step-icon"><i class="fas fa-check"></i></div>
+                    <div class="step-text">预约登记</div>
+                </div>
+                <div class="step completed">
+                    <div class="step-icon"><i class="fas fa-check"></i></div>
+                    <div class="step-text">进厂接车</div>
+                </div>
+                <div class="step active">
+                    <div class="step-icon">3</div>
+                    <div class="step-text">车间施工</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">4</div>
+                    <div class="step-text">完工质检</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">5</div>
+                    <div class="step-text">放行</div>
+                </div>
+                <div class="step">
+                    <div class="step-icon">6</div>
+                    <div class="step-text">完结</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 车辆基础信息 -->
+        <div class="card">
+            <h2 class="section-title">车辆基础信息</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">车牌号码</span>
+                    <span class="info-value highlight">苏A·K8856</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">车架号 (VIN)</span>
+                    <span class="info-value mono">LVSF238A9KC029981</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">车辆品牌</span>
+                    <span class="info-value">上汽跃进</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">车辆型号</span>
+                    <span class="info-value">跃进快运 H500</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">客户名称</span>
+                    <span class="info-value">上海物流运输有限公司</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">联系人</span>
+                    <span class="info-value">王经理</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">联系电话</span>
+                    <span class="info-value mono">13800138000</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">购车日期</span>
+                    <span class="info-value mono">2024-05-12</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 接车信息 -->
+        <div class="card">
+            <h2 class="section-title">进厂接车信息</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">进厂时间</span>
+                    <span class="info-value mono">2026-03-06 09:30</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">送修人</span>
+                    <span class="info-value">张师傅</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">送修人电话</span>
+                    <span class="info-value mono">13912345678</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">当前行驶里程</span>
+                    <span class="info-value mono">45,892 km</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">电量/油量状态 (50%)</span>
+                    <div class="static-progress-bar">
+                        <div class="static-progress-inner" style="width: 50%;"></div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">服务顾问</span>
+                    <span class="info-value">李建国</span>
+                </div>
+                <div class="info-item full-width">
+                    <span class="info-label">故障描述 / 维保需求</span>
+                    <span class="info-value" style="background: #f7f8fa; padding: 12px; border-radius: 4px; margin-top: 4px;">
+                        车辆在高速行驶时发动机异响，且伴有动力不足现象，仪表盘故障灯常亮。客户要求全面检查底盘及发动机舱。
+                    </span>
+                </div>
+                
+                <!-- 进场照片只读展示 -->
+                <div class="info-item full-width" style="margin-top: 8px;">
+                    <span class="info-label">进场照片记录</span>
+                    <div class="photo-grid">
+                        <div class="photo-card">
+                            <div class="photo-img"><i class="fas fa-tachometer-alt"></i></div>
+                            <div class="photo-desc">仪表盘里程</div>
+                        </div>
+                        <div class="photo-card">
+                            <div class="photo-img"><i class="fas fa-car"></i></div>
+                            <div class="photo-desc">左前外观</div>
+                        </div>
+                        <div class="photo-card">
+                            <div class="photo-img"><i class="fas fa-car"></i></div>
+                            <div class="photo-desc">右前外观</div>
+                        </div>
+                        <div class="photo-card">
+                            <div class="photo-img"><i class="fas fa-car"></i></div>
+                            <div class="photo-desc">左后外观</div>
+                        </div>
+                        <div class="photo-card">
+                            <div class="photo-img"><i class="fas fa-car"></i></div>
+                            <div class="photo-desc">右后外观</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 报修项目及结算信息 -->
+        <div class="card">
+            <h2 class="section-title">报修项目及结算信息</h2>
+            
+            <h3 style="font-size: 14px; color: var(--text-main); margin: 16px 0 8px 0;">1. 维修工时</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th width="60" class="text-center">序号</th>
+                        <th>工时名称</th>
+                        <th>商品编码</th>
+                        <th>工时定额</th>
+                        <th class="text-right">单价(¥)</th>
+                        <th class="text-center">数量</th>
+                        <th class="text-right">金额(¥)</th>
+                        <th>施工技师</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-center text-sub">1</td>
+                        <td>发动机电脑诊断</td>
+                        <td class="mono">LB-0012</td>
+                        <td class="mono">1.0</td>
+                        <td class="text-right mono">120.00</td>
+                        <td class="text-center mono">1</td>
+                        <td class="text-right mono highlight">120.00</td>
+                        <td>王大拿</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center text-sub">2</td>
+                        <td>更换机油机滤</td>
+                        <td class="mono">LB-0055</td>
+                        <td class="mono">0.5</td>
+                        <td class="text-right mono">80.00</td>
+                        <td class="text-center mono">1</td>
+                        <td class="text-right mono highlight">80.00</td>
+                        <td>王大拿</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="font-size: 14px; color: var(--text-main); margin: 24px 0 8px 0;">2. 配件清单</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th width="60" class="text-center">序号</th>
+                        <th>配件名称</th>
+                        <th>商品编码</th>
+                        <th>规格/单位</th>
+                        <th class="text-right">单价(¥)</th>
+                        <th class="text-center">数量</th>
+                        <th class="text-right">金额(¥)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-center text-sub">1</td>
+                        <td>全合成机油 4L</td>
+                        <td class="mono">YJ-OIL-4L</td>
+                        <td>4L / 桶</td>
+                        <td class="text-right mono">288.00</td>
+                        <td class="text-center mono">1</td>
+                        <td class="text-right mono highlight">288.00</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center text-sub">2</td>
+                        <td>机油滤芯</td>
+                        <td class="mono">YJ-FIL-01</td>
+                        <td>个</td>
+                        <td class="text-right mono">45.00</td>
+                        <td class="text-center mono">1</td>
+                        <td class="text-right mono highlight">45.00</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="font-size: 14px; color: var(--text-main); margin: 24px 0 8px 0;">3. 付费主体信息</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th width="60" class="text-center">序号</th>
+                        <th>付费方类型</th>
+                        <th>付费方名称</th>
+                        <th class="text-right">分摊金额(¥)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-center text-sub">1</td>
+                        <td><span class="badge blue">客户</span></td>
+                        <td>上海物流运输有限公司</td>
+                        <td class="text-right mono highlight">533.00</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- 费用汇总 (已去除顶部横线) -->
+            <div class="summary-box">
+                <div class="summary-content">
+                    <div class="summary-row">
+                        <span>工时费用小计：</span>
+                        <span class="money">¥ 200.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>配件费用小计：</span>
+                        <span class="money">¥ 333.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>折扣优惠：</span>
+                        <span class="money" style="color: #f53f3f;">- ¥ 0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>预计总金额：</span>
+                        <span class="money primary">¥ 533.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 底部固定返回按钮 -->
+    <div class="footer-back-btn">
+        <a href="/菜单.html?menu=维保工单" class="btn-back">
+            <i class="fas fa-arrow-left"></i> 返回
+        </a>
+    </div>
+
+</body>
+</html>

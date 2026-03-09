@@ -446,9 +446,8 @@
                 </div>
                 <ul class="submenu">
                     <li onclick="window.location.href='配件采购/配件商城.html'">配件商城</li>
-                    <li onclick="selectSubmenu(this)">购物车</li>
                     <li onclick="selectSubmenu(this)">采购需求</li>
-                    <li onclick="selectSubmenu(this)">采购单</li>
+                    <li onclick="selectSubmenu(this)">采购订单</li>
                     <li onclick="selectSubmenu(this)">售后管理</li>
                 </ul>
             </div>
@@ -506,9 +505,9 @@
                     <i class="ri-arrow-down-s-line arrow"></i>
                 </div>
                 <ul class="submenu">
+                    <li onclick="loadMenuContent('EPC')">EPC</li>
                     <li onclick="selectSubmenu(this)">工时档案</li>
                     <li onclick="selectSubmenu(this)">配件档案</li>
-                    <li onclick="selectSubmenu(this)">EPC</li>
                     <li onclick="selectSubmenu(this)">本店档案</li>
                 </ul>
             </div>
@@ -758,7 +757,7 @@
                             console.log('设置金标认证中心事件委托');
                             // 定义openDetail函数
                             window.openDetail = function(brandKey) {
-                                window.location.href = '菜单结构.html?brand=' + brandKey;
+                                window.location.href = '菜单.html?brand=' + brandKey;
                             };
                             // 设置事件委托
                             const brandGrids = document.querySelectorAll('.brand-grid');
@@ -1105,6 +1104,104 @@
                             </div>
                         `;
                     });
+            } else if (menuText === 'EPC') {
+                // 加载EPC品牌选择页面
+                console.log('开始加载EPC品牌选择');
+                fetch('基础档案/EPC品牌选择.html')
+                    .then(response => response.text())
+                    .then(data => {
+                        console.log('EPC品牌选择加载完成，开始设置innerHTML');
+                        contentBody.innerHTML = data;
+                        
+                        // 手动执行script标签中的代码
+                        const scripts = contentBody.querySelectorAll('script');
+                        scripts.forEach((script, index) => {
+                            console.log(`执行EPC品牌选择脚本 ${index + 1}`);
+                            try {
+                                window.eval(script.textContent);
+                            } catch (error) {
+                                console.error(`脚本 ${index + 1} 执行失败:`, error);
+                            }
+                        });
+                    })
+                    .catch(error => {
+                        console.error('加载EPC品牌选择失败:', error);
+                        contentBody.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-img"></div>
+                                <h2 class="empty-title">加载失败</h2>
+                                <p class="empty-desc">无法加载EPC品牌选择页面，请刷新页面重试。</p>
+                            </div>
+                        `;
+                    });
+            } else if (menuText === '采购订单') {
+                // 加载采购订单列表内容
+                console.log('开始加载采购订单列表');
+                fetch('配件采购/采购订单列表.html')
+                    .then(response => response.text())
+                    .then(data => {
+                        console.log('采购订单列表加载完成，开始解析');
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(data, 'text/html');
+                        const mainContent = doc.querySelector('main');
+                        if (mainContent) {
+                            // 提取样式
+                            const styleElement = doc.querySelector('style');
+                            let styleHtml = '';
+                            if (styleElement) {
+                                styleHtml = `<style>${styleElement.textContent}</style>`;
+                            }
+                            
+                            // 组合样式和内容
+                            contentBody.innerHTML = styleHtml + mainContent.innerHTML;
+                            
+                            const scripts = doc.querySelectorAll('script');
+                            let scriptIndex = 0;
+                            
+                            function executeNextScript() {
+                                if (scriptIndex >= scripts.length) {
+                                    console.log('所有脚本执行完成，调用renderTable');
+                                    setTimeout(() => {
+                                        if (typeof window.renderTable === 'function') {
+                                            console.log('调用renderTable');
+                                            window.renderTable();
+                                            console.log('renderTable() 执行成功');
+                                        } else {
+                                            console.error('renderTable函数未定义');
+                                        }
+                                    }, 100);
+                                    return;
+                                }
+                                
+                                const script = scripts[scriptIndex];
+                                const scriptCode = script.textContent;
+                                scriptIndex++;
+                                
+                                try {
+                                    console.log(`执行脚本 ${scriptIndex}`);
+                                    window.eval(scriptCode);
+                                    executeNextScript();
+                                } catch (error) {
+                                    console.error(`脚本 ${scriptIndex} 执行失败:`, error);
+                                    executeNextScript();
+                                }
+                            }
+                            
+                            executeNextScript();
+                        } else {
+                            throw new Error('未找到main标签');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('加载采购订单列表失败:', error);
+                        contentBody.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-img"></div>
+                                <h2 class="empty-title">加载失败</h2>
+                                <p class="empty-desc">无法加载采购订单列表，请刷新页面重试。</p>
+                            </div>
+                        `;
+                    });
             } else {
                 // 其他菜单显示默认内容
                 contentBody.innerHTML = `
@@ -1165,18 +1262,8 @@
             return urlParams.get('brand');
         }
 
-        // 默认展开工单管理和索赔管理以便预览效果，并默认加载金标认证中心
+        // 默认收起所有一级菜单
         document.addEventListener('DOMContentLoaded', () => {
-            const workOrderMenu = document.getElementById('workOrderMenu');
-            if (workOrderMenu) {
-                workOrderMenu.classList.add('expanded');
-            }
-            
-            const claimMenu = document.getElementById('claimMenu');
-            if (claimMenu) {
-                claimMenu.classList.add('expanded');
-            }
-            
             // 检查URL是否包含品牌参数
             const brandKey = getBrandFromUrl();
             // 检查URL是否包含菜单参数
@@ -1222,7 +1309,7 @@
                             }
                         });
                     }
-                } else if (menuParam === '索赔管理') {
+                } else if (menuParam === '索赔管理' || menuParam === 'claim') {
                     // 展开索赔管理菜单并加载索赔单列表
                     const claimMenu = document.getElementById('claimMenu');
                     if (claimMenu) {
@@ -1240,6 +1327,24 @@
                     }
                     // 加载索赔单列表内容
                     loadMenuContent('索赔单');
+                } else if (menuParam === '采购订单') {
+                    // 展开配件采购菜单
+                    const purchaseMenu = document.getElementById('purchaseMenu');
+                    if (purchaseMenu) {
+                        purchaseMenu.classList.add('expanded');
+                        purchaseMenu.classList.add('active');
+                        // 高亮采购订单二级菜单项
+                        const submenuItems = purchaseMenu.querySelectorAll('.submenu li');
+                        submenuItems.forEach(item => {
+                            if (item.textContent === '采购订单') {
+                                item.classList.add('active');
+                            } else {
+                                item.classList.remove('active');
+                            }
+                        });
+                    }
+                    // 加载采购订单列表内容
+                    loadMenuContent('采购订单');
                 } else {
                     // 处理一级菜单项
                     // 清除所有二级菜单的选中状态
@@ -1286,9 +1391,9 @@
                         eval(scriptCode);
                     });
                     
-                    // 重新定义backToList函数，确保返回菜单结构页面
+                    // 重新定义backToList函数，确保返回菜单页面
                     window.backToList = function() {
-                        window.location.href = '菜单结构.html';
+                        window.location.href = '菜单.html';
                     };
                     
                     // 调用initPage函数

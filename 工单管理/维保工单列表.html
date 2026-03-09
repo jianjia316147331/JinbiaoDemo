@@ -73,6 +73,46 @@
             margin: 0 8px;
             vertical-align: middle;
         }
+
+        /* 确保链接可点击 */
+        .action-btn {
+            position: relative;
+            z-index: 20;
+        }
+
+        /* 确保工单号链接可点击 */
+        td a {
+            position: relative;
+            z-index: 20;
+            pointer-events: auto !important;
+        }
+
+        /* 确保表格容器内的链接可点击 */
+        .table-container {
+            overflow-x: auto;
+            overflow-y: visible;
+        }
+
+        .table-container a {
+            pointer-events: auto !important;
+            cursor: pointer !important;
+        }
+
+        /* 确保所有链接都可以点击 */
+        a {
+            pointer-events: auto !important;
+        }
+
+        /* 确保表格单元格内的链接可点击 */
+        td {
+            position: relative;
+        }
+
+        td a {
+            position: relative;
+            z-index: 100;
+            pointer-events: auto !important;
+        }
     </style>
 </head>
 <body class="bg-gray-100 font-sans text-sm h-screen flex flex-col overflow-hidden">
@@ -338,7 +378,7 @@
                 html += `
                 <tr class="hover:bg-gray-50 transition-colors group">
                     <td class="px-4 py-4 whitespace-nowrap">
-                        <span class="font-medium text-brand hover:underline cursor-pointer">${order.orderNo}</span>
+                        <span class="font-medium text-brand hover:underline cursor-pointer" onclick="goToDetail('${order.orderNo}')" style="cursor: pointer;">${order.orderNo}</span>
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap text-gray-500">
                         ${order.resNo}
@@ -387,8 +427,9 @@
                         ${order.time}
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap sticky right-0 bg-white group-hover:bg-gray-50 border-l border-transparent group-hover:border-gray-100 z-10">
-                        <a href="/工单管理/工单处理.html" class="action-btn btn-link-primary">工单处理</a>
-                        ${order.status === 'pending_submit' ? `<span class="btn-divider"></span><a href="/工单管理/创建工单.html?orderNo=${order.orderNo}" class="action-btn btn-link-primary">编辑</a>` : ''}
+                        <span class="action-btn btn-link-primary" onclick="goToDetail('${order.orderNo}')" style="cursor: pointer;">查看</span>
+                        <span class="action-btn btn-link-primary" onclick="goToProcess('${order.orderNo}')" style="cursor: pointer;">工单处理</span>
+                        ${order.status === 'pending_submit' ? `<span class="btn-divider"></span><a href="./创建工单.html?orderNo=${order.orderNo}" class="action-btn btn-link-primary">编辑</a>` : ''}
                         ${order.status === 'pending_dispatch' ? `<span class="btn-divider"></span><a href="#" class="action-btn btn-link-primary">领料</a>` : ''}
                     </td>
                 </tr>
@@ -405,6 +446,17 @@
         
         // 暴露renderTable到全局作用域，供外部调用
         window.renderTable = renderTable;
+
+        // 添加跳转函数
+        function goToDetail(orderNo) {
+            console.log('跳转到工单详情:', orderNo);
+            window.location.href = '/工单管理/工单详情.html';
+        }
+
+        function goToProcess(orderNo) {
+            console.log('跳转到工单处理:', orderNo);
+            window.location.href = '/工单管理/工单处理.html';
+        }
     </script>
 </body>
 </html>

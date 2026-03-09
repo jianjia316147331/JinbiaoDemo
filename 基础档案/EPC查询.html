@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小超金标联盟EPC 售后备件查询系统</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#FF6600',
+                            hover: '#E65C00',
+                            light: '#FFF0E5'
+                        },
+                        dark: '#141414',
+                        body: '#F5F7FA'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            /* 系统级主色 */
+            --primary: #ff6600;
+            --primary-hover: #e65c00;
+            --primary-light: #fff0e6;
+            --danger: #f56c6c;
+            
+            /* 浅色系高级灰底色 */
+            --bg-body: #f0f2f5;
+            --bg-panel: #ffffff;
+            
+            /* 边框与阴影 */
+            --border-light: #e4e7ed;
+            --border-focus: #c0c4cc;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 12px 24px rgba(0, 0, 0, 0.12);
+            
+            /* 文本颜色 */
+            --text-main: #2c3e50;
+            --text-regular: #606266;
+            --text-muted: #909399;
+            
+            --radius: 6px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: var(--bg-body); color: var(--text-main); height: 100vh; overflow: hidden; }
+
+        /* ================= EPC主工作区 ================= */
+        #workspace-page { height: 100%; display: flex; flex-direction: column; }
+
+        /* 动态品牌 Banner */
+        .brand-banner { height: 120px; position: relative; display: flex; align-items: center; padding: 0 40px; color: #fff; flex-shrink: 0; overflow: hidden; justify-content: space-between; }
+        .banner-texture { position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 20px 20px; z-index: 1; }
+        
+        .banner-left { position: relative; z-index: 2; display: flex; align-items: center; gap: 20px; }
+        .banner-logo { width: 56px; height: 56px; background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; border: 1px solid rgba(255,255,255,0.3); }
+        .banner-text h1 { font-size: 24px; font-weight: 600; margin: 0 0 6px 0; letter-spacing: 1px; line-height: 1; }
+        .banner-text p { font-size: 13px; opacity: 0.8; margin: 0; }
+        
+        .banner-tools { position: relative; z-index: 2; display: flex; gap: 12px; align-items: center; }
+        .tool-btn { background: rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.3); color: #fff; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,0.3); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); height: 34px; }
+        .tool-btn:hover { background: var(--primary); border-color: var(--primary); }
+        .badge { background: var(--danger); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 10px; margin-left: 4px; font-weight: bold; line-height: 1; }
+
+        .theme-geely { background: linear-gradient(135deg, #00458f 0%, #0088cc 100%); }
+        .theme-yuejin { background: linear-gradient(135deg, #8b0000 0%, #d32f2f 100%); }
+        .theme-shaanxi { background: linear-gradient(135deg, #1f2937 0%, #4b5563 100%); }
+        .theme-ruichi { background: linear-gradient(135deg, #059669 0%, #34d399 100%); }
+        .theme-bihu { background: linear-gradient(135deg, #4f46e5 0%, #818cf8 100%); }
+
+        /* 全局检索栏 */
+        .search-bar { background: var(--bg-panel); margin: -20px 20px 16px 20px; padding: 16px 24px; border-radius: var(--radius); box-shadow: var(--shadow-md); position: relative; z-index: 10; display: flex; align-items: center; gap: 24px; border: 1px solid var(--border-light); }
+        .search-tabs { display: inline-flex; background: #f1f3f6; padding: 4px; border-radius: 8px; box-shadow: inset 0 1px 4px rgba(0,0,0,0.06); flex-shrink: 0; }
+        .tab-btn { padding: 8px 20px; cursor: pointer; font-size: 13px; color: var(--text-regular); border-radius: 6px; transition: var(--transition); font-weight: 500; }
+        .tab-btn:hover:not(.active) { color: var(--text-main); }
+        .tab-btn.active { background: #ffffff; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04); }
+        
+        .search-fields { display: flex; gap: 16px; flex: 1; align-items: center; }
+        .input-group { display: flex; align-items: center; gap: 8px; }
+        .input-group label { font-size: 13px; color: var(--text-regular); font-weight: 500; white-space: nowrap; }
+        .required { color: var(--danger); font-weight: bold; margin-right: 2px; }
+        
+        select, input { border: 1px solid var(--border-focus); padding: 8px 12px; border-radius: 4px; outline: none; font-size: 13px; transition: var(--transition); color: var(--text-main); }
+        select:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(255,102,0,0.1); }
+        input:disabled { background-color: #f5f7fa; color: var(--text-muted); cursor: not-allowed; border-color: var(--border-light); }
+        
+        .action-group { display: flex; gap: 10px; flex-shrink: 0; }
+        .btn-reset { background: #fff; color: var(--text-regular); border: 1px solid var(--border-focus); padding: 9px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; transition: var(--transition); }
+        .btn-reset:hover { color: var(--primary); border-color: var(--primary); background: var(--primary-light); }
+        .btn-search { background: var(--primary); color: #fff; border: none; padding: 9px 24px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; transition: var(--transition); }
+        .btn-search:hover { background: var(--primary-hover); box-shadow: 0 4px 12px rgba(255,102,0,0.3); }
+
+        /* 主体布局与遮罩 */
+        .main-layout { display: flex; flex: 1; padding: 0 20px 20px 20px; gap: 16px; overflow: hidden; position: relative; }
+        .empty-overlay { position: absolute; inset: 0 20px 20px 20px; background: rgba(255,255,255,0.85); backdrop-filter: blur(4px); z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius); border: 1px dashed var(--border-focus); }
+        .empty-overlay i { font-size: 48px; color: #dcdfe6; margin-bottom: 16px; }
+        .empty-overlay p { color: var(--text-regular); font-size: 15px; font-weight: 500; }
+        .empty-overlay span { color: var(--text-muted); font-size: 13px; margin-top: 8px; }
+
+        /* 左侧树状层级 */
+        .sidebar { width: 280px; background: var(--bg-panel); border-radius: var(--radius); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; border: 1px solid var(--border-light); flex-shrink: 0; }
+        .sidebar-header { padding: 14px 16px; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--border-light); color: var(--text-main); background: #fafafa; border-radius: 6px 6px 0 0; }
+        .tree-content { padding: 12px; overflow-y: auto; flex: 1; font-size: 13px; }
+        .tree-node { padding: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--text-main); font-weight: 500; }
+        .tree-node:hover { color: var(--primary); }
+        .tree-children { padding-left: 24px; display: none; }
+        .tree-children.open { display: block; }
+        .tree-item { padding: 8px; cursor: pointer; color: var(--text-regular); transition: var(--transition); border-radius: 4px; }
+        .tree-item:hover, .tree-item.active { background: var(--primary-light); color: var(--primary); font-weight: 500; }
+
+        /* 右侧工作区 */
+        .content-area { flex: 1; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+
+        /* 数据表格 */
+        .table-section { flex: 1; background: var(--bg-panel); border-radius: var(--radius); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; border: 1px solid var(--border-light); overflow: hidden; }
+        .table-header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); background: #fafafa; }
+        .table-title { font-size: 14px; font-weight: 600; color: var(--text-main); }
+        .table-wrapper { flex: 1; overflow-y: auto; }
+        
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; table-layout: fixed; }
+        th { background: #f5f7fa; color: var(--text-regular); font-weight: 500; padding: 12px 16px; position: sticky; top: 0; border-bottom: 1px solid var(--border-light); z-index: 2; }
+        td { padding: 10px 16px; border-bottom: 1px solid var(--border-light); color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        tr { transition: background 0.2s; }
+        tr:hover { background-color: #f5f7fa; cursor: pointer; }
+        tr.selected { background-color: var(--primary-light); }
+        
+        .sub-oe-text { color: var(--text-muted); font-family: monospace; }
+        .btn-add-cart { background: transparent; border: 1px solid var(--primary); color: var(--primary); padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: var(--transition); display: inline-flex; align-items: center; gap: 4px; }
+        .btn-add-cart:hover { background: var(--primary); color: #fff; }
+        
+        .pagination { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-light); font-size: 13px; color: var(--text-regular); }
+        .page-controls { display: flex; gap: 4px; }
+        .page-btn { border: 1px solid var(--border-focus); background: #fff; color: var(--text-main); padding: 4px 10px; border-radius: 4px; cursor: pointer; transition: var(--transition); }
+        .page-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .page-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        /* 详情与图纸区 */
+        .details-section { height: 350px; background: var(--bg-panel); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); display: flex; overflow: hidden; position: relative; }
+        .diagram-area { flex: 2; border-right: 1px solid var(--border-light); position: relative; background: #fafbfc; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .blueprint-bg { position: absolute; inset: 0; background-image: linear-gradient(#e4e7ed 1px, transparent 1px), linear-gradient(90deg, #e4e7ed 1px, transparent 1px); background-size: 20px 20px; }
+        .diagram-toolbar { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 5; background: #fff; padding: 4px; border-radius: 4px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); }
+        .diagram-toolbar i { padding: 6px; cursor: pointer; color: var(--text-regular); transition: color 0.2s; }
+        .diagram-toolbar i:hover { color: var(--primary); }
+        
+        .mock-part-img { width: 70%; height: 70%; border: 2px dashed #c0c4cc; position: relative; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 16px; font-weight: 500; background: rgba(255,255,255,0.5); }
+        .hotspot { position: absolute; width: 22px; height: 22px; border: 2px solid var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--primary); cursor: pointer; background: rgba(255,102,0,0.1); font-weight: bold; }
+        .hotspot:hover { background: var(--primary); color: #fff; }
+
+        .info-area { flex: 1; padding: 20px; overflow-y: auto; position: relative; }
+        .btn-close-panel { position: absolute; top: 16px; right: 16px; font-size: 18px; color: var(--text-muted); cursor: pointer; transition: color 0.3s; }
+        .btn-close-panel:hover { color: var(--danger); }
+        
+        .info-title { font-size: 16px; font-weight: 600; margin-bottom: 20px; padding-right: 24px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
+        .info-grid { display: grid; gap: 14px; font-size: 13px; }
+        .info-item { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px; }
+        .info-label { color: var(--text-regular); }
+        .info-val { color: var(--text-main); font-weight: 500; }
+        .oe-highlight { color: var(--primary); font-family: monospace; font-size: 14px; }
+        
+        .btn-action { width: 100%; margin-top: 24px; background: var(--primary); color: #fff; border: none; padding: 10px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; transition: var(--transition); }
+        .btn-action:hover { background: var(--primary-hover); box-shadow: 0 4px 12px rgba(255,102,0,0.3); }
+
+        .hidden { display: none !important; }
+        
+        /* 错误提示框 */
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #fef0f0; border: 1px solid #fde2e2; color: var(--danger); padding: 12px 24px; border-radius: 4px; font-size: 14px; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-md); z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+        .toast.success { background: #f0f9eb; border-color: #e1f3d8; color: #67c23a; }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <!-- Toast 提示 -->
+    <div id="toastMsg" class="toast"><i id="toastIcon" class="fas fa-exclamation-circle"></i> <span id="toastText">提示信息</span></div>
+
+    <!-- ================= EPC主工作区 ================= -->
+    <div id="workspace-page" style="height: 100%; display: flex; flex-direction: column;">
+        
+        <!-- 动态品牌 Banner -->
+        <div id="brandBanner" class="brand-banner theme-geely">
+            <div class="banner-texture"></div>
+            
+            <div class="banner-left">
+                <div class="banner-logo" id="bannerIcon"><i class="fas fa-truck"></i></div>
+                <div class="banner-text">
+                    <h1 id="bannerTitle">品牌 EPC 系统</h1>
+                    <p id="bannerSlogan">原厂电子配件目录</p>
+                </div>
+            </div>
+
+            <!-- 💡 优化项2：将“切换品牌”移至右侧，与购物车统一大小和风格，水平对齐 -->
+            <div class="banner-tools">
+                <button class="tool-btn" onclick="window.location.href='../配件采购/配件商城.html'"><i class="fas fa-store"></i> 配件商城</button>
+                <button class="tool-btn" onclick="window.location.href='../配件采购/购物车.html'"><i class="fas fa-shopping-cart"></i> 购物车 <span class="badge" id="cartCount2">3</span></button>
+                <!-- 增加竖线分隔业务功能与系统导航 -->
+                <div style="width: 1px; height: 18px; background: rgba(255,255,255,0.3); margin: 0 4px;"></div>
+                <button class="tool-btn" onclick="backToPortal()"><i class="fas fa-exchange-alt"></i> 切换品牌</button>
+            </div>
+        </div>
+
+        <!-- 全局检索栏 -->
+        <div class="search-bar">
+            <div class="search-tabs">
+                <div class="tab-btn active" onclick="switchMode('oe')">OE/车型查询</div>
+                <div class="tab-btn" onclick="switchMode('vin')">车架号(VIN)解析</div>
+            </div>
+
+            <!-- OE模式表单 -->
+            <div id="search-oe" class="search-fields">
+                <div class="input-group">
+                    <label><span class="required">*</span>选择车型</label>
+                    <select id="modelSelect" style="width: 150px;" onchange="handleModelSelect(this)">
+                        <!-- 由JS动态填充 -->
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>OE码</label>
+                    <input type="text" id="inputOE" placeholder="输入OE码 (选填)" style="width: 140px;" disabled title="请先选择车型">
+                </div>
+                <div class="input-group">
+                    <label>配件名称</label>
+                    <input type="text" id="inputName" placeholder="输入名称 (选填)" style="width: 140px;" disabled title="请先选择车型">
+                </div>
+            </div>
+
+            <!-- VIN模式表单 -->
+            <div id="search-vin" class="search-fields hidden">
+                <div class="input-group">
+                    <label><span class="required">*</span>车架号 (VIN)</label>
+                    <input type="text" id="inputVIN" placeholder="请输入17位车架号" style="width: 220px; font-family: monospace; font-size: 14px; text-transform: uppercase;" oninput="handleVinInput(this)">
+                </div>
+                <div class="input-group">
+                    <label>OE码</label>
+                    <input type="text" id="inputVinOE" placeholder="输入OE码 (选填)" style="width: 140px;" disabled title="请先输入车架号">
+                </div>
+                <div class="input-group">
+                    <label>配件名称</label>
+                    <input type="text" id="inputVinName" placeholder="输入名称 (选填)" style="width: 140px;" disabled title="请先输入车架号">
+                </div>
+            </div>
+
+            <!-- 查询与重置按钮 -->
+            <div class="action-group">
+                <button class="btn-reset" onclick="resetSearch()"><i class="fas fa-undo"></i> 重置</button>
+                <button class="btn-search" onclick="doSearch()"><i class="fas fa-search"></i> 查询</button>
+            </div>
+        </div>
+
+        <!-- 主体结构 -->
+        <main class="main-layout">
+            
+            <div id="emptyOverlay" class="empty-overlay">
+                <i class="fas fa-layer-group"></i>
+                <p id="emptyText">请在上方选择【车型】或输入【VIN码】进行检索</p>
+                <span>系统将根据您的条件精准匹配车辆BOM数据</span>
+            </div>
+
+            <!-- 左侧 BOM 树 -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <i class="fas fa-sitemap" style="color:var(--primary);"></i> 车辆系统 BOM
+                </div>
+                <div class="tree-content">
+                    <div>
+                        <div class="tree-node" onclick="toggleTree(this)">
+                            <i class="fas fa-caret-right" style="color: var(--text-muted); width: 12px;"></i> 
+                            <i class="fas fa-cogs" style="color: var(--text-regular);"></i> 10 发动机系统
+                        </div>
+                        <div class="tree-children">
+                            <div class="tree-item" onclick="filterData('10.01')">10.01 气缸体与气缸盖</div>
+                            <div class="tree-item" onclick="filterData('10.02')">10.02 曲柄连杆机构</div>
+                            <div class="tree-item" onclick="filterData('10.03')">10.03 燃油喷射系统</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="tree-node" onclick="toggleTree(this)">
+                            <i class="fas fa-caret-right" style="color: var(--text-muted); width: 12px;"></i> 
+                            <i class="fas fa-truck-chassis" style="color: var(--text-regular);"></i> 20 底盘系统
+                        </div>
+                        <div class="tree-children">
+                            <div class="tree-item" onclick="filterData('20.01')">20.01 离合器总成</div>
+                            <div class="tree-item" onclick="filterData('20.02')">20.02 变速箱外壳</div>
+                            <div class="tree-item" onclick="filterData('20.03')">20.03 前桥与悬挂</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="tree-node" onclick="toggleTree(this)">
+                            <i class="fas fa-caret-right" style="color: var(--text-muted); width: 12px;"></i> 
+                            <i class="fas fa-bolt" style="color: var(--text-regular);"></i> 30 电气系统
+                        </div>
+                        <div class="tree-children">
+                            <div class="tree-item" onclick="filterData('30.01')">30.01 整车线束</div>
+                            <div class="tree-item" onclick="filterData('30.02')">30.02 传感器与ECU</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 右侧 内容区 -->
+            <section class="content-area">
+                
+                <!-- 列表区 -->
+                <div class="table-section">
+                    <div class="table-header">
+                        <div class="table-title">
+                            配件清单：<span id="currentLevel" style="color: var(--primary);">全部层级数据</span>
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-regular);">
+                            共检索到 <span id="totalCount" style="color: var(--primary); font-weight: bold;">0</span> 个配件
+                        </div>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table id="partsTable">
+                            <colgroup>
+                                <col style="width: 60px;">  <!-- 序号 -->
+                                <col style="width: 140px;"> <!-- OE码 -->
+                                <col style="width: 200px;"> <!-- 配件名称 -->
+                                <col style="width: 160px;"> <!-- 所属系统 -->
+                                <col style="width: 140px;"> <!-- 替代件编码 -->
+                                <col style="width: 60px;">  <!-- 用量 -->
+                                <col style="width: 100px;"> <!-- 操作 -->
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th style="text-align: center;">序号</th>
+                                    <th>OE码</th>
+                                    <th>配件名称</th>
+                                    <th>所属系统</th>
+                                    <th>替代件编码</th>
+                                    <th style="text-align: center;">用量</th>
+                                    <th style="text-align: center;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="partsBody">
+                                <!-- JS动态填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination">
+                        <div>展示 1 - <span id="pageEnd">0</span> 条，共 <span id="pageTotal">0</span> 条</div>
+                        <div class="page-controls">
+                            <button class="page-btn"><i class="fas fa-angle-left"></i></button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn"><i class="fas fa-angle-right"></i></button>
+                            <select style="margin-left: 10px; padding: 2px 5px; min-width: 80px;">
+                                <option>20 条/页</option>
+                                <option>50 条/页</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 详情与图纸区 -->
+                <div id="detailsPanel" class="details-section hidden">
+                    <div class="diagram-area">
+                        <div class="blueprint-bg"></div>
+                        <div class="diagram-toolbar">
+                            <i class="fas fa-search-plus" title="放大"></i>
+                            <i class="fas fa-search-minus" title="缩小"></i>
+                            <i class="fas fa-expand" title="全屏"></i>
+                            <i class="fas fa-file-pdf" title="导出PDF" style="color: #f56c6c;"></i>
+                        </div>
+                        <div class="mock-part-img">
+                            系统爆炸图 / 结构图预览
+                            <div class="hotspot" style="top: 30%; left: 40%;" onclick="alert('定位OE: 1001010-X01')">01</div>
+                            <div class="hotspot" style="top: 60%; left: 70%;" onclick="alert('定位OE: 1001020-X02')">02</div>
+                        </div>
+                    </div>
+                    <div class="info-area">
+                        <i class="fas fa-times btn-close-panel" onclick="closeDetails()" title="关闭详情"></i>
+                        
+                        <div class="info-title">
+                            <div>
+                                <span id="detailName" style="margin-right: 10px;">配件名称</span>
+                                <span style="background:#e8f4ff; color:#1890ff; padding:2px 8px; border-radius:12px; font-size:12px; font-weight:normal;">原厂正品</span>
+                            </div>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">OE码</span>
+                                <span class="info-val oe-highlight" id="detailOE"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">系统层级</span>
+                                <span class="info-val" id="detailSys"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">重量(kg)</span>
+                                <span class="info-val">1.25</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">最小包装量</span>
+                                <span class="info-val">1</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">替代件编码</span>
+                                <span class="info-val sub-oe-text" id="detailSubOE">无</span>
+                            </div>
+                        </div>
+                        <button class="btn-action" onclick="addToCart(event)"><i class="fas fa-shopping-cart"></i> 加入采购单</button>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let currentMode = 'oe';
+        let cartTotal = 3; 
+
+        const brandConfig = {
+            geely: { name: '吉利商用车', slogan: '原厂电子配件目录 · 远程新能源商用车', icon: 'fa-truck', theme: 'theme-geely', models: ['远程星智H', '远程星智E200', '远程锋锐F3E'] },
+            yuejin: { name: '上汽跃进', slogan: '原厂电子配件目录 · 轻卡/小卡全系', icon: 'fa-truck-moving', theme: 'theme-yuejin', models: ['跃进超越C300', '跃进快运H500', '跃进小福星S70'] },
+            shaanxi: { name: '陕汽商用车', slogan: '原厂电子配件目录 · 重卡/专用车', icon: 'fa-truck-monster', theme: 'theme-shaanxi', models: ['轩德翼3', '轩德翼9', '陕汽轻卡K3000'] },
+            ruichi: { name: '瑞驰新能源', slogan: '原厂电子配件目录 · 纯电动物流车', icon: 'fa-shuttle-van', theme: 'theme-ruichi', models: ['瑞驰EC35', '瑞驰EC31', '瑞驰ED71'] },
+            bihu: { name: '贵州壁虎', slogan: '原厂电子配件目录 · 新能源滑板底盘', icon: 'fa-car-side', theme: 'theme-bihu', models: ['壁虎新能源微卡', '壁虎厢式物流车'] }
+        };
+
+        const allPartsDB = [
+            { id: 1, oe: '1001010-X01', name: '气缸体总成', sys: '10.01 气缸体与气缸盖', subOe: '-', qty: 1 },
+            { id: 2, oe: '1001020-X02', name: '气缸盖垫片', sys: '10.01 气缸体与气缸盖', subOe: '1001020-X02A', qty: 1 },
+            { id: 3, oe: '1002030-B02', name: '曲轴主轴瓦', sys: '10.02 曲柄连杆机构', subOe: '-', qty: 4 },
+            { id: 4, oe: '1003110-C05', name: '燃油高压泵', sys: '10.03 燃油喷射系统', subOe: '-', qty: 1 },
+            { id: 5, oe: '2001010-A01', name: '离合器压盘总成', sys: '20.01 离合器总成', subOe: '2001010-A01N', qty: 1 },
+            { id: 6, oe: '2003050-D01', name: '前桥减震器', sys: '20.03 前桥与悬挂', subOe: '-', qty: 2 },
+            { id: 7, oe: '3001020-E01', name: '发动机主线束', sys: '30.01 整车线束', subOe: '-', qty: 1 },
+            { id: 8, oe: '3002050-E02', name: '前氧传感器', sys: '30.02 传感器与ECU', subOe: '3002050-E02S', qty: 2 }
+        ];
+
+        function showToast(msg, type = 'error') {
+            const toast = document.getElementById('toastMsg');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastText').innerText = msg;
+            
+            if (type === 'success') {
+                toast.className = 'toast success show';
+                icon.className = 'fas fa-check-circle';
+            } else {
+                toast.className = 'toast show';
+                icon.className = 'fas fa-exclamation-circle';
+            }
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function handleModelSelect(el) {
+            const val = el.value;
+            const oeInput = document.getElementById('inputOE');
+            const nameInput = document.getElementById('inputName');
+            
+            if (val) {
+                oeInput.disabled = false;
+                nameInput.disabled = false;
+                oeInput.title = "请输入OE码";
+                nameInput.title = "请输入配件名称";
+            } else {
+                oeInput.disabled = true;
+                nameInput.disabled = true;
+                oeInput.value = '';
+                nameInput.value = '';
+                oeInput.title = "请先选择车型";
+                nameInput.title = "请先选择车型";
+            }
+        }
+
+        function handleVinInput(el) {
+            const val = el.value.trim();
+            const oeInput = document.getElementById('inputVinOE');
+            const nameInput = document.getElementById('inputVinName');
+            
+            if (val.length > 0) {
+                oeInput.disabled = false;
+                nameInput.disabled = false;
+                oeInput.title = "请输入OE码";
+                nameInput.title = "请输入配件名称";
+            } else {
+                oeInput.disabled = true;
+                nameInput.disabled = true;
+                oeInput.value = '';
+                nameInput.value = '';
+                oeInput.title = "请先输入车架号";
+                nameInput.title = "请先输入车架号";
+            }
+        }
+
+        function resetSearch() {
+            const modelSelect = document.getElementById('modelSelect');
+            modelSelect.value = '';
+            handleModelSelect(modelSelect);
+            
+            const vinInput = document.getElementById('inputVIN');
+            vinInput.value = '';
+            handleVinInput(vinInput);
+
+            document.getElementById('emptyOverlay').style.display = 'flex';
+            document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('currentLevel').innerText = "全部层级数据";
+            
+            closeDetails();
+            showToast('检索条件已重置', 'success');
+        }
+
+        function initPage() {
+            console.log('========== initPage 开始执行 ==========');
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const brandId = urlParams.get('brand');
+            
+            console.log('URL参数:', window.location.search);
+            console.log('brandId:', brandId);
+            console.log('brandConfig:', brandConfig);
+            console.log('brandConfig[brandId]:', brandConfig[brandId]);
+            
+            if (brandId && brandConfig[brandId]) {
+                const config = brandConfig[brandId];
+                
+                console.log('找到品牌配置:', config);
+                
+                const banner = document.getElementById('brandBanner');
+                console.log('brandBanner元素:', banner);
+                
+                if (banner) {
+                    banner.className = `brand-banner ${config.theme}`;
+                    console.log('设置banner主题:', config.theme);
+                }
+                
+                const bannerTitle = document.getElementById('bannerTitle');
+                if (bannerTitle) {
+                    bannerTitle.innerText = `${config.name} EPC 系统`;
+                    console.log('设置banner标题:', config.name);
+                }
+                
+                const bannerSlogan = document.getElementById('bannerSlogan');
+                if (bannerSlogan) {
+                    bannerSlogan.innerText = config.slogan;
+                    console.log('设置banner标语:', config.slogan);
+                }
+                
+                const bannerIcon = document.getElementById('bannerIcon');
+                if (bannerIcon) {
+                    bannerIcon.innerHTML = `<i class="fas ${config.icon}"></i>`;
+                    console.log('设置banner图标:', config.icon);
+                }
+                
+                const modelSelect = document.getElementById('modelSelect');
+                if (modelSelect) {
+                    modelSelect.innerHTML = '<option value="">-- 请选择车型 --</option>';
+                    config.models.forEach(m => {
+                        modelSelect.innerHTML += `<option value="${m}">${m}</option>`;
+                    });
+                    console.log('设置车型选项:', config.models);
+                }
+
+                switchMode('oe');
+                console.log('========== initPage 执行完成 ==========');
+            } else {
+                console.log('未找到品牌配置或brandId为空');
+            }
+        }
+
+        window.onload = initPage;
+
+        function enterSystem(brandId) {
+            window.location.href = 'EPC品牌选择.html';
+        }
+
+        function backToPortal() {
+            window.location.href = '../菜单.html?menu=EPC';
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            if(mode === 'oe') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                document.getElementById('search-oe').classList.remove('hidden');
+                document.getElementById('search-vin').classList.add('hidden');
+                document.getElementById('emptyText').innerText = '请先选择【车型】进行检索';
+            } else {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                document.getElementById('search-oe').classList.add('hidden');
+                document.getElementById('search-vin').classList.remove('hidden');
+                document.getElementById('emptyText').innerText = '请先输入17位【VIN码】进行解析';
+            }
+            
+            document.getElementById('emptyOverlay').style.display = 'flex';
+            closeDetails();
+        }
+
+        function toggleTree(element) {
+            const children = element.nextElementSibling;
+            const arrow = element.querySelector('.fa-caret-right');
+            if (children.classList.contains('open')) {
+                children.classList.remove('open');
+                arrow.style.transform = 'rotate(0deg)';
+                arrow.style.color = 'var(--text-muted)';
+            } else {
+                children.classList.add('open');
+                arrow.style.transform = 'rotate(90deg)';
+                arrow.style.color = 'var(--primary)';
+            }
+        }
+
+        function doSearch() {
+            if (currentMode === 'oe') {
+                const modelVal = document.getElementById('modelSelect').value;
+                if (!modelVal) {
+                    showToast('查询失败：必须先选择【车型】！');
+                    return;
+                }
+            } else if (currentMode === 'vin') {
+                const vinVal = document.getElementById('inputVIN').value.trim();
+                if (!vinVal || vinVal.length < 17) {
+                    showToast('解析失败：请输入完整的17位【车架号(VIN)】！');
+                    return;
+                }
+            }
+
+            document.getElementById('emptyOverlay').style.display = 'none';
+            document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('currentLevel').innerText = "全部层级数据";
+            closeDetails();
+            
+            renderTable(allPartsDB);
+        }
+
+        function filterData(sysCode) {
+            document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const sysName = event.target.innerText;
+            document.getElementById('currentLevel').innerText = sysName;
+            closeDetails();
+
+            const filtered = allPartsDB.filter(p => p.sys.includes(sysCode));
+            renderTable(filtered);
+        }
+
+        function renderTable(dataArray) {
+            const tbody = document.getElementById('partsBody');
+            tbody.innerHTML = '';
+            
+            const count = dataArray.length;
+            document.getElementById('totalCount').innerText = count;
+            document.getElementById('pageTotal').innerText = count;
+            document.getElementById('pageEnd').innerText = count > 20 ? 20 : count;
+
+            if(count === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 40px; color:var(--text-muted);">未找到相关配件数据</td></tr>`;
+                return;
+            }
+
+            dataArray.forEach((part, index) => {
+                const tr = document.createElement('tr');
+                const subColor = part.subOe !== '-' ? '#1890ff' : 'var(--text-muted)';
+                
+                tr.innerHTML = `
+                    <td style="text-align: center; color: var(--text-muted);">${index + 1}</td>
+                    <td style="font-family:monospace; font-weight:600; color:var(--text-main);">${part.oe}</td>
+                    <td title="${part.name}">${part.name}</td>
+                    <td style="color:var(--text-regular);">${part.sys}</td>
+                    <td class="sub-oe-text" style="color: ${subColor};">${part.subOe}</td>
+                    <td style="text-align: center;">${part.qty}</td>
+                    <td style="text-align: center;">
+                        <button class="btn-add-cart" onclick="addToCart(event)" title="加入购物车"><i class="fas fa-cart-plus"></i> 加购</button>
+                    </td>
+                `;
+                tr.onclick = () => showDetails(tr, part);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addToCart(event) {
+            event.stopPropagation();
+            cartTotal++;
+            document.getElementById('cartCount1').innerText = cartTotal;
+            document.getElementById('cartCount2').innerText = cartTotal;
+            showToast('已成功加入配件购物车！', 'success');
+        }
+
+        function showDetails(row, part) {
+            document.querySelectorAll('#partsBody tr').forEach(r => r.classList.remove('selected'));
+            row.classList.add('selected');
+
+            document.getElementById('detailsPanel').classList.remove('hidden');
+            
+            document.getElementById('detailName').innerText = part.name;
+            document.getElementById('detailOE').innerText = part.oe;
+            document.getElementById('detailSys').innerText = part.sys;
+            
+            const subEl = document.getElementById('detailSubOE');
+            subEl.innerText = part.subOe === '-' ? '无' : part.subOe;
+            subEl.style.color = part.subOe === '-' ? 'var(--text-muted)' : '#1890ff';
+        }
+
+        function closeDetails() {
+            document.getElementById('detailsPanel').classList.add('hidden');
+            document.querySelectorAll('#partsBody tr').forEach(r => r.classList.remove('selected'));
+        }
+    </script>
+</body>
+</html>

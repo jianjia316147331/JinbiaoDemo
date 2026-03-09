@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小超修车 - 配件采购购物车</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#ff6600', 
+                            hover: '#f4511e',
+                            light: '#fff7e6'
+                        },
+                        textMain: '#333333',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #999; }
+        
+        /* 自定义圆形复选框 (橙底白勾) */
+        .custom-radio-check {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 50%;
+            background-color: #ffffff; 
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        .custom-radio-check:hover {
+            border-color: #ff6600;
+        }
+        .custom-radio-check:checked {
+            border-color: #ff6600; 
+            background-color: #ff6600;
+        }
+        .custom-radio-check:checked::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none; margin: 0;
+        }
+        
+        .tag-original { background: #fff0e6; color: #ff6600; border: 1px solid #ffd1b3; }
+        .tag-brand { background: #e6f4ff; color: #1677ff; border: 1px solid #b3d8ff; }
+        .tag-refurbish { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+        
+        .tag-freight-free { background: #fff7e6; color: #ff6600; border: 1px solid #ffcc99; }
+        .tag-freight-none { background: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db; }
+
+        /* 返回按钮样式 (胶囊型) */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            padding: 0 24px;
+            
+            background-color: #fff;
+            color: #ff6600;
+            border: 1px solid #ff6600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+            font-size: 13px;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .btn-back:hover {
+            background-color: #ff6600;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 102, 0, 0.2);
+        }
+        
+        .btn-back i { margin-right: 6px; font-size: 12px; }
+
+        /* 居中返回按钮容器 (绝对定位) */
+        .footer-center-back {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-sm h-screen flex flex-col overflow-hidden text-textMain">
+
+    <!-- 主内容区 (去除顶部导航后，直接从顶部开始滚动) -->
+    <main class="flex-1 overflow-auto p-4 pt-6 pb-28">
+        <div class="max-w-7xl mx-auto" id="cartContainer">
+            <!-- 动态渲染 -->
+        </div>
+    </main>
+
+    <!-- 底部结算栏 -->
+    <footer class="bg-white border-t border-gray-200 fixed bottom-0 left-0 right-0 z-20 shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)] relative">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-5">
+                <label class="flex items-center gap-2 cursor-pointer group py-2">
+                    <input type="checkbox" class="custom-radio-check" id="selectAllBottom" onchange="toggleAll(this.checked)">
+                    <span class="text-gray-700 font-medium group-hover:text-brand transition-colors select-none">全选</span>
+                </label>
+                
+                <div class="w-px h-4 bg-gray-300"></div> 
+                
+                <button class="flex items-center gap-1.5 text-gray-500 hover:text-red-500 transition-colors py-2 px-1 rounded hover:bg-red-50" onclick="clearAll()">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    <span class="font-medium">清空</span>
+                </button>
+            </div>
+            
+            <div class="footer-center-back">
+                <button class="btn-back" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i> 返回商城
+                </button>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <div class="text-right">
+                    <div class="text-gray-500 text-xs mb-0.5">已选 <span id="selectedCount" class="text-brand font-bold text-base px-1">0</span> 件商品</div>
+                    <div class="text-gray-700">
+                        合计金额：<span class="text-brand font-bold text-xl font-mono" id="totalPrice">¥0.00</span>
+                    </div>
+                </div>
+                <button class="bg-brand hover:bg-brand-hover text-white px-10 py-3 rounded-lg font-medium text-base transition-colors shadow-md disabled:opacity-50 disabled:cursor-not-allowed" id="checkoutBtn" disabled>
+                    立即下单
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const brandFreeShippingThresholds = {
+            '上汽跃进': 1000,
+            '陕汽商用车': 2000,
+            '吉利商用车': 800,
+            '瑞驰': 500,
+            '贵州壁虎': 1500
+        };
+
+        let cartData = [
+            { id: 1, type: 'original', brand: '上汽跃进', name: '前刹车片总成(带报警线)', oe: 'SG-YJ-B001', sku: 'SKU-BRK-001', packSpec: '1副/盒', attributes: '材质: 陶瓷, 颜色: 黑', applicable: '快运H500/H300全系', freightRule: '满金额免邮', price: 280.00, qty: 2, checked: true, img: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&q=80&w=150&h=150' },
+            { id: 2, type: 'original', brand: '上汽跃进', name: '全合成机油滤清器', oe: 'SG-YJ-F012', sku: 'SKU-FLT-012', packSpec: '1个/盒', attributes: '过滤精度: 5微米', applicable: '全系轻卡通用', freightRule: '不包邮', price: 45.00, qty: 5, checked: true, img: 'https://images.unsplash.com/photo-1610993302487-6db2ebcb7106?auto=format&fit=crop&q=80&w=150&h=150' },
+            { id: 3, type: 'original', brand: '陕汽商用车', name: '重载离合器从动盘总成', oe: 'SQ-C-9921', sku: 'SKU-CLT-992', packSpec: '1件/木箱', attributes: '尺寸: 430mm, 弹簧: 强化型', applicable: '德龙X3000/M3000', freightRule: '满金额免邮', price: 850.00, qty: 1, checked: false, img: 'https://images.unsplash.com/photo-1635843183556-9e900693ce61?auto=format&fit=crop&q=80&w=150&h=150' },
+            { id: 7, type: 'brand', brand: '博世(BOSCH)', name: '神翼无骨雨刮器片(对装)', oe: 'BOSCH-W-2420', sku: 'BOS-WIP-2420', packSpec: '2根/套', attributes: '尺寸: 24寸+20寸, 接口: U型', applicable: '市面90%轻卡', freightRule: '', price: 88.00, qty: 10, checked: false, img: 'https://images.unsplash.com/photo-1580274455191-1c62238fa333?auto=format&fit=crop&q=80&w=150&h=150' },
+            { id: 8, type: 'brand', brand: '马勒(MAHLE)', name: '重载空气滤芯总成', oe: 'LX-3310', sku: 'MAH-AF-3310', packSpec: '1个/箱', attributes: '材质: 阻燃滤纸, 高度: 450mm', applicable: '解放J6P/重汽豪沃', freightRule: '不包邮', price: 135.00, qty: 2, checked: true, img: 'https://images.unsplash.com/photo-1586227740560-8cf2732c1531?auto=format&fit=crop&q=80&w=150&h=150' },
+            { id: 10, type: 'refurbish', brand: '本地精修厂', name: '法士特6挡变速箱总成(再制造)', oe: 'RE-GB-6DS', sku: 'REF-GB-001', packSpec: '1台/托盘', attributes: '状态: A级修复, 质保: 6个月', applicable: '轻中卡通用', freightRule: '', price: 3200.00, qty: 1, checked: false, img: 'https://images.unsplash.com/photo-1590022716301-4470bcdd89eb?auto=format&fit=crop&q=80&w=150&h=150' },
+            { id: 11, type: 'refurbish', brand: '核心部件修复中心', name: '高压共轨喷油器(修复件)', oe: 'RE-INJ-B01', sku: 'REF-INJ-001', packSpec: '1支/盒', attributes: '系统: 博世电控, 质保: 3个月', applicable: '潍柴WP10/WP12', freightRule: '', price: 450.00, qty: 6, checked: false, img: 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&q=80&w=150&h=150' }
+        ];
+
+        function renderCart() {
+            const container = document.getElementById('cartContainer');
+            if (cartData.length === 0) {
+                container.innerHTML = `<div class="text-center py-32 text-gray-400 flex flex-col items-center"><svg class="w-16 h-16 mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg><p>购物车空空如也，快去选购配件吧</p></div>`;
+                updateSummary();
+                return;
+            }
+
+            const grouped = { original: {}, brand: [], refurbish: [] };
+
+            cartData.forEach(item => {
+                if (item.type === 'original') {
+                    if (!grouped.original[item.brand]) grouped.original[item.brand] = [];
+                    grouped.original[item.brand].push(item);
+                } else if (item.type === 'brand') {
+                    grouped.brand.push(item);
+                } else if (item.type === 'refurbish') {
+                    grouped.refurbish.push(item);
+                }
+            });
+
+            let html = '';
+
+            Object.keys(grouped.original).forEach(brandName => {
+                if (grouped.original[brandName].length > 0) {
+                    html += buildOriginalGroupCard(brandName, grouped.original[brandName]);
+                }
+            });
+
+            if (grouped.brand.length > 0) html += buildStandardCard(`品牌件 (全品牌)`, grouped.brand, 'tag-brand', '品牌');
+            if (grouped.refurbish.length > 0) html += buildStandardCard(`精修件 (再制造/修复)`, grouped.refurbish, 'tag-refurbish', '精修');
+
+            container.innerHTML = html;
+            updateSummary();
+        }
+
+        function buildOriginalGroupCard(brandName, items) {
+            const isGroupChecked = items.every(item => item.checked);
+            const groupIds = items.map(i => i.id).join(',');
+            
+            let selectedTotal = 0;
+            items.forEach(item => {
+                if(item.checked) selectedTotal += (item.price * item.qty);
+            });
+
+            const threshold = brandFreeShippingThresholds[brandName] || 0;
+            let freightNoticeHtml = '';
+            
+            if (threshold > 0) {
+                if (selectedTotal >= threshold) {
+                    freightNoticeHtml = `<div class="ml-4 text-xs px-2.5 py-1 rounded bg-green-50 text-green-600 border border-green-200 flex items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>已满 ${threshold} 元，已享受免邮</div>`;
+                } else {
+                    const diff = (threshold - selectedTotal).toFixed(2);
+                    freightNoticeHtml = `<div class="ml-4 text-xs px-2.5 py-1 rounded bg-orange-50 text-brand border border-orange-200">满 ${threshold} 元免邮，还差 <span class="font-bold text-sm">${diff}</span> 元</div>`;
+                }
+            }
+
+            return `
+                <div class="bg-white rounded-xl shadow-sm mb-4 border border-gray-100 overflow-hidden">
+                    <div class="bg-gray-50/80 px-4 py-3 border-b border-gray-100 flex items-center">
+                        <input type="checkbox" class="custom-radio-check" ${isGroupChecked ? 'checked' : ''} onchange="toggleGroup('${groupIds}', this.checked)">
+                        <span class="font-bold text-gray-800 ml-3 flex items-center gap-2">
+                            <span class="w-1 h-4 bg-brand rounded-full"></span>
+                            原厂件 - ${brandName}
+                        </span>
+                        ${freightNoticeHtml}
+                    </div>
+                    <div class="px-4">${items.map(item => renderItemRow(item, 'tag-original', '原厂')).join('')}</div>
+                </div>
+            `;
+        }
+
+        function buildStandardCard(title, items, tagClass, tagText) {
+            const isGroupChecked = items.every(item => item.checked);
+            const groupIds = items.map(i => i.id).join(',');
+            return `
+                <div class="bg-white rounded-xl shadow-sm mb-4 border border-gray-100 overflow-hidden">
+                    <div class="bg-gray-50/80 px-4 py-3 border-b border-gray-100 flex items-center">
+                        <input type="checkbox" class="custom-radio-check" ${isGroupChecked ? 'checked' : ''} onchange="toggleGroup('${groupIds}', this.checked)">
+                        <span class="font-bold text-gray-800 ml-3 flex items-center gap-2">
+                            <span class="w-1 h-4 bg-gray-400 rounded-full"></span>
+                            ${title}
+                        </span>
+                    </div>
+                    <div class="px-4">${items.map(item => renderItemRow(item, tagClass, tagText)).join('')}</div>
+                </div>
+            `;
+        }
+
+        function renderItemRow(item, tagClass, tagText) {
+            let freightTag = '';
+            if(item.freightRule === '满金额免邮') {
+                freightTag = `<span class="px-1.5 py-0.5 text-[10px] rounded tag-freight-free ml-2">${item.freightRule}</span>`;
+            } else if(item.freightRule === '不包邮') {
+                freightTag = `<span class="px-1.5 py-0.5 text-[10px] rounded tag-freight-none ml-2">${item.freightRule}</span>`;
+            }
+
+            return `
+                <div class="flex items-start py-5 border-b border-gray-100 last:border-0 hover:bg-orange-50/30 transition-colors px-2 -mx-2 group">
+                    
+                    <div class="w-12 shrink-0 flex flex-col items-center justify-start pt-4 gap-8">
+                        <input type="checkbox" class="custom-radio-check" ${item.checked ? 'checked' : ''} onchange="toggleItem(${item.id}, this.checked)">
+                        <!-- 需求1调整：移除 hover 隐藏限制，让删除 Icon 始终显示 -->
+                        <button class="text-gray-400 hover:text-red-500 transition-colors" onclick="deleteItem(${item.id})" title="删除">
+                            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                    
+                    <!-- 商品图片 -->
+                    <div class="w-24 h-24 bg-gray-50 border border-gray-200 rounded-lg shrink-0 overflow-hidden mr-4">
+                        <img src="${item.img}" alt="配件图" class="w-full h-full object-cover mix-blend-multiply">
+                    </div>
+
+                    <!-- 商品核心信息区 -->
+                    <div class="flex-1 min-w-0 pr-4">
+                        <div class="flex items-center mb-2">
+                            <span class="px-1.5 py-0.5 rounded text-xs font-medium ${tagClass} mr-2 shrink-0">${tagText}</span>
+                            <h3 class="font-bold text-gray-800 text-base truncate hover:text-brand cursor-pointer" title="${item.name}">${item.name}</h3>
+                            ${freightTag}
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-y-1.5 gap-x-4 text-xs text-gray-500 bg-gray-50/50 p-2 rounded">
+                            <div class="truncate" title="${item.oe}">OE码: <span class="text-gray-800 font-mono">${item.oe}</span></div>
+                            <div class="truncate" title="${item.sku}">SKU编码: <span class="text-gray-800 font-mono">${item.sku}</span></div>
+                            <div class="truncate" title="${item.packSpec}">包装规格: <span class="text-gray-800">${item.packSpec}</span></div>
+                            <div class="truncate" title="${item.attributes}">属性: <span class="text-gray-800">${item.attributes}</span></div>
+                            <div class="col-span-2 truncate" title="${item.applicable}">适用车型: <span class="text-gray-800">${item.applicable}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="w-48 shrink-0 flex flex-col items-end justify-between self-stretch py-1 border-l border-gray-100 pr-2">
+                        <!-- 单价 -->
+                        <div class="flex items-baseline gap-1.5 mb-3">
+                            <span class="text-gray-400 text-xs">单价</span>
+                            <span class="text-gray-800 font-bold text-base font-mono">¥${item.price.toFixed(2)}</span>
+                        </div>
+                        
+                        <!-- 数量控制 -->
+                        <div class="flex items-center border border-gray-300 rounded overflow-hidden h-7 w-24 mb-3">
+                            <button class="w-7 h-full bg-gray-50 hover:bg-gray-200 text-gray-600 transition-colors" onclick="updateQty(${item.id}, -1)">-</button>
+                            <input type="number" class="w-full h-full text-center border-x border-gray-300 text-sm focus:outline-none focus:bg-orange-50 font-mono" value="${item.qty}" onchange="setQty(${item.id}, this.value)">
+                            <button class="w-7 h-full bg-gray-50 hover:bg-gray-200 text-gray-600 transition-colors" onclick="updateQty(${item.id}, 1)">+</button>
+                        </div>
+
+                        <!-- 金额 -->
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-gray-500 text-xs">金额</span>
+                            <span class="text-brand font-bold text-lg font-mono">¥${(item.price * item.qty).toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- 交互逻辑 ---
+        function toggleItem(id, checked) {
+            const item = cartData.find(i => i.id === id);
+            if (item) item.checked = checked;
+            renderCart();
+        }
+
+        function toggleGroup(idsStr, checked) {
+            const ids = idsStr.split(',').map(Number);
+            cartData.forEach(item => { if (ids.includes(item.id)) item.checked = checked; });
+            renderCart();
+        }
+
+        function toggleAll(checked) {
+            cartData.forEach(item => item.checked = checked);
+            renderCart();
+        }
+
+        function updateQty(id, delta) {
+            const item = cartData.find(i => i.id === id);
+            if (item) {
+                let newQty = item.qty + delta;
+                if (newQty < 1) newQty = 1;
+                item.qty = newQty;
+                renderCart();
+            }
+        }
+
+        function setQty(id, value) {
+            const item = cartData.find(i => i.id === id);
+            if (item) {
+                let newQty = parseInt(value);
+                if (isNaN(newQty) || newQty < 1) newQty = 1;
+                item.qty = newQty;
+                renderCart();
+            }
+        }
+
+        function deleteItem(id) {
+            if(confirm('确定要移出该配件吗？')) {
+                cartData = cartData.filter(i => i.id !== id);
+                renderCart();
+            }
+        }
+
+        function clearAll() {
+            if (cartData.length === 0) return;
+            if(confirm('确认清空购物车中的所有商品吗？此操作不可恢复。')) {
+                cartData = []; 
+                renderCart();
+            }
+        }
+
+        function goBack() {
+            window.location.href = '配件商城.html';
+        }
+
+        function updateSummary() {
+            let totalQty = 0;
+            let totalPrice = 0;
+            let allChecked = cartData.length > 0; 
+            
+            cartData.forEach(item => {
+                if (item.checked) {
+                    totalQty += item.qty;
+                    totalPrice += item.price * item.qty;
+                } else {
+                    allChecked = false;
+                }
+            });
+
+            // 需求2调整：移除了对已删除的顶部 headerTotalCount 元素的设值逻辑
+            document.getElementById('selectedCount').innerText = totalQty;
+            document.getElementById('totalPrice').innerText = `¥${totalPrice.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            
+            const btn = document.getElementById('checkoutBtn');
+            if (totalQty > 0) {
+                btn.disabled = false;
+            } else {
+                btn.disabled = true;
+            }
+
+            document.getElementById('selectAllBottom').checked = allChecked;
+        }
+
+        // 立即下单按钮点击事件
+        document.getElementById('checkoutBtn').addEventListener('click', function() {
+            // 返回菜单页面并触发采购订单菜单项
+            window.location.href = '../菜单.html?menu=采购订单';
+        });
+
+        document.addEventListener('DOMContentLoaded', renderCart);
+    </script>
+</body>
+</html>

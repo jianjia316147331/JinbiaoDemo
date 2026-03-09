@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车辆进厂登记 - PC工作台</title>
+    <style>
+        :root {
+            --primary-color: #ff6600;
+            --primary-hover: #e55c00;
+            --primary-light: rgba(255, 102, 0, 0.08);
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-main: #1d1d1f;
+            --text-regular: #4e5969;
+            --text-sub: #86909c;
+            --border-color: #e5e6eb;
+            --readonly-bg: #f7f8fa;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 100px; 
+            min-height: 100vh;
+        }
+
+        /* 1. 顶部品牌 Banner */
+        .brand-banner {
+            height: 80px;
+            background: linear-gradient(90deg, #ffffff 30%, #fff5eb 100%);
+            border-bottom: 2px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            position: relative;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .logo-box {
+            width: 44px;
+            height: 44px;
+            background: var(--primary-color);
+            color: #fff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            margin-right: 14px;
+            box-shadow: 0 2px 8px rgba(255, 102, 0, 0.25);
+        }
+
+        .brand-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2d3d;
+            letter-spacing: 0.5px;
+            font-family: "Arial", sans-serif;
+        }
+
+        /* 2. 主体内容容器 */
+        .main-container {
+            width: 100%;
+            max-width: 1080px;
+            margin: 32px auto;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+            padding: 0 40px;
+        }
+
+        /* ★修改点2：各版块之间间距稍微缩小 (40px 调整为 24px) */
+        .content-section {
+            padding: 24px 0;
+            /* 已去除 border-bottom */
+        }
+
+        /* 模块标题 */
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background-color: var(--primary-color);
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .sub-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .sub-title-desc {
+            font-size: 13px;
+            font-weight: normal;
+            color: var(--text-sub);
+            margin-left: 12px;
+        }
+
+        /* 3. 只读信息区 */
+        .readonly-grid {
+            background-color: var(--readonly-bg);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            display: grid;
+            /* ★修改点1：调整网格列比例，给车架号(第2列)分配更多空间，拉开与车辆品牌(第3列)的间距 */
+            grid-template-columns: 1fr 1.8fr 1fr 1fr;
+            gap: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .readonly-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .readonly-label {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .readonly-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* 4. 可编辑表单区 */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px 40px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: var(--text-regular);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            background-color: #fff;
+        }
+
+        .form-input:hover, .form-textarea:hover {
+            border-color: #c9cdd4;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-sub);
+            font-size: 14px;
+        }
+
+        .form-textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        /* 滑块 */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            height: 42px;
+        }
+        
+        .slider-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-color);
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .range-wrap {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        /* 模拟灰色底轨 */
+        .range-wrap::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: var(--border-color);
+            transform: translateY(-50%);
+            border-radius: 2px;
+        }
+
+        /* 模拟橙色进度轨 */
+        .range-progress {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            height: 4px;
+            background-color: var(--primary-color);
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 1; 
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            position: relative;
+            z-index: 2; 
+            margin: 0;
+        }
+
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid var(--primary-color);
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: transparent; 
+            border-radius: 2px;
+            border: none;
+        }
+
+        /* 5. 图片上传区 */
+        .photo-block {
+            margin-bottom: 32px;
+        }
+
+        .photo-block:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 仪表盘宽度与整车照保持一致 */
+        .dashboard-upload {
+            width: calc((100% - 72px) / 4); 
+            height: 160px;
+        }
+
+        /* 整车照 4列网格 */
+        .car-upload-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .upload-box {
+            position: relative;
+            background-color: #fafbfc;
+            border: 1px dashed #c9cdd4;
+            border-radius: var(--radius-md);
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .upload-box:hover {
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+        }
+
+        .upload-icon {
+            width: 32px;
+            height: 32px;
+            fill: #86909c;
+            margin-bottom: 12px;
+            transition: fill 0.2s;
+        }
+
+        .upload-box:hover .upload-icon {
+            fill: var(--primary-color);
+        }
+
+        .upload-text {
+            font-size: 14px;
+            color: var(--text-regular);
+            font-weight: 500;
+        }
+
+        .upload-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .upload-preview {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+            display: none;
+        }
+
+        /* 6. 底部固定操作栏 (吸底) */
+        .bottom-action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 64px;
+            background: #fff;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            z-index: 1000;
+        }
+
+        .action-bar-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 12px;
+            height: 100%;
+        }
+
+        .btn {
+            padding: 9px 24px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .btn-default {
+            background: #fff;
+            border-color: #dcdfe6;
+            color: var(--text-regular);
+        }
+
+        .btn-default:hover {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 品牌 Banner -->
+    <header class="brand-banner">
+        <div class="logo-area">
+            <div class="logo-box">跃进</div>
+            <div class="brand-text">上汽跃进 | SAIC YUEJIN</div>
+        </div>
+    </header>
+
+    <!-- 2. 主容器 -->
+    <main class="main-container">
+        
+        <!-- 区块1：自动带出信息 (只读) -->
+        <section class="content-section">
+            <h2 class="section-title">车辆档案</h2>
+            <div class="readonly-grid">
+                <div class="readonly-item">
+                    <span class="readonly-label">车牌号</span>
+                    <span class="readonly-value">京A·88888</span>
+                </div>
+                <div class="readonly-item">
+                    <span class="readonly-label">车架号 (VIN)</span>
+                    <span class="readonly-value">LSVNE234567890123</span>
+                </div>
+                <div class="readonly-item">
+                    <span class="readonly-label">车辆品牌</span>
+                    <span class="readonly-value">上汽跃进</span>
+                </div>
+                <div class="readonly-item">
+                    <span class="readonly-label">车辆型号</span>
+                    <span class="readonly-value">超越C300</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 区块2：进场信息录入 -->
+        <section class="content-section">
+            <h2 class="section-title">进场登记信息</h2>
+            <div class="form-grid">
+                
+                <div class="form-group">
+                    <label class="form-label">电量 / 油量状态</label>
+                    <div class="slider-container">
+                        <div class="range-wrap">
+                            <div class="range-progress" id="energyProgress" style="width: 50%;"></div>
+                            <input type="range" min="0" max="100" value="50" id="energySlider">
+                        </div>
+                        <div class="slider-value" id="energyValue">50%</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">当前行驶里程</label>
+                    <div class="input-wrapper">
+                        <input type="number" class="form-input" placeholder="请输入表显里程">
+                        <span class="input-unit">km</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">送修人姓名</label>
+                    <input type="text" class="form-input" placeholder="请输入送修人姓名">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">送修人电话</label>
+                    <input type="tel" class="form-input" placeholder="请输入联系电话" maxlength="11">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">服务顾问</label>
+                    <select class="form-input">
+                        <option value="">请选择服务顾问</option>
+                        <option value="1">李建国</option>
+                        <option value="2">王大拿</option>
+                        <option value="3">张师傅</option>
+                        <option value="4">刘师傅</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label">故障描述 / 维保需求</label>
+                    <textarea class="form-textarea" placeholder="请详细描述车辆故障现象或本次维保需求..."></textarea>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 区块3：照片采集 -->
+        <section class="content-section">
+            <h2 class="section-title">进场照片</h2>
+            
+            <!-- 子版块 A：仪表盘 -->
+            <div class="photo-block">
+                <div class="sub-title">
+                    1. 仪表盘 <span class="sub-title-desc">（需清晰展示里程数及故障灯状态）</span>
+                </div>
+                <div class="upload-box dashboard-upload">
+                    <input type="file" class="upload-input" accept="image/*" onchange="previewImage(this)">
+                    <div class="upload-preview"></div>
+                    <svg class="upload-icon" viewBox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h16v12H4V8zm2 2v8h12v-8H6zm6 1.5c1.93 0 3.5 1.57 3.5 3.5S13.93 18.5 12 18.5 8.5 16.93 8.5 15 10.07 11.5 12 11.5zm0 2c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"/></svg>
+                    <span class="upload-text">点击拍摄 / 上传仪表盘</span>
+                </div>
+            </div>
+
+            <!-- 子版块 B：整车照 -->
+            <div class="photo-block">
+                <div class="sub-title">
+                    2. 整车照 <span class="sub-title-desc">（请绕车拍摄四角外观）</span>
+                </div>
+                <div class="car-upload-grid">
+                    <!-- 左前 -->
+                    <div class="upload-box">
+                        <input type="file" class="upload-input" accept="image/*" onchange="previewImage(this)">
+                        <div class="upload-preview"></div>
+                        <svg class="upload-icon" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                        <span class="upload-text">左前</span>
+                    </div>
+
+                    <!-- 右前 -->
+                    <div class="upload-box">
+                        <input type="file" class="upload-input" accept="image/*" onchange="previewImage(this)">
+                        <div class="upload-preview"></div>
+                        <svg class="upload-icon" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                        <span class="upload-text">右前</span>
+                    </div>
+
+                    <!-- 左后 -->
+                    <div class="upload-box">
+                        <input type="file" class="upload-input" accept="image/*" onchange="previewImage(this)">
+                        <div class="upload-preview"></div>
+                        <svg class="upload-icon" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                        <span class="upload-text">左后</span>
+                    </div>
+
+                    <!-- 右后 -->
+                    <div class="upload-box">
+                        <input type="file" class="upload-input" accept="image/*" onchange="previewImage(this)">
+                        <div class="upload-preview"></div>
+                        <svg class="upload-icon" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                        <span class="upload-text">右后</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 6. 底部固定操作栏 (吸底) -->
+    <div class="bottom-action-bar">
+        <div class="action-bar-inner">
+            <button class="btn btn-default" onclick="handleCancel()">取消</button>
+            <button class="btn btn-primary" onclick="handleConfirm()">确认接车</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 滑动条交互逻辑 (电量/油量)
+        const slider = document.getElementById('energySlider');
+        const output = document.getElementById('energyValue');
+        const progress = document.getElementById('energyProgress');
+
+        slider.oninput = function() {
+            output.innerHTML = this.value + '%';
+            progress.style.width = this.value + '%';
+        }
+
+        // 2. 图片上传预览逻辑 (纯前端 FileReader)
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const previewDiv = input.nextElementSibling;
+                    previewDiv.style.backgroundImage = `url(${e.target.result})`;
+                    previewDiv.style.display = 'block';
+                    
+                    // 成功上传后，边框变为品牌色
+                    input.parentElement.style.borderStyle = 'solid';
+                    input.parentElement.style.borderColor = 'var(--primary-color)';
+                }
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 3. 按钮操作模拟
+        function handleCancel() {
+            window.location.href = '../菜单.html?menu=预约管理';
+        }
+
+        function handleConfirm() {
+            window.location.href = '../菜单.html?menu=预约管理';
+        }
+    </script>
+</body>
+</html>

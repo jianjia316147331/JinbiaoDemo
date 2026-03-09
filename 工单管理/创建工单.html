@@ -343,8 +343,8 @@
 <div class="footer-bar">
     <div class="footer-left">
         <button class="btn btn-default" onclick="goBack()">取消</button>
-        <button class="btn btn-default" onclick="window.location.href='/菜单结构.html?menu=维保工单'">暂存</button>
-        <button class="btn btn-primary" onclick="window.location.href='/菜单结构.html?menu=维保工单'">提交工单</button>
+        <button class="btn btn-default" onclick="window.location.href='../菜单.html?menu=维保工单'">暂存</button>
+        <button class="btn btn-primary" onclick="window.location.href='../菜单.html?menu=维保工单'">提交工单</button>
         <button class="btn btn-default" style="border-color: var(--danger); color: var(--danger);" onclick="cancelOrder()">作废</button>
     </div>
     <div class="footer-right">
@@ -400,7 +400,7 @@
         document.getElementById('cancelModal').style.display = 'none';
         // 这里可以添加实际的作废逻辑，比如调用API标记工单为作废状态
         // 直接返回到工单列表
-        window.location.href = '/菜单结构.html?menu=维保工单';
+        window.location.href = '../菜单.html?menu=维保工单';
     });
 
     // 点击弹窗外部关闭
@@ -416,10 +416,10 @@
         const orderNo = getUrlParam('orderNo');
         if (orderNo) {
             // 编辑状态，返回到工单列表
-            window.location.href = '/菜单结构.html?menu=维保工单';
+            window.location.href = '../菜单.html?menu=维保工单';
         } else {
             // 新建状态，返回到预约列表
-            window.location.href = '/菜单结构.html?menu=预约管理';
+            window.location.href = '../菜单.html?menu=预约管理';
         }
     }
 
